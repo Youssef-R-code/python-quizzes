@@ -1,0 +1,3957 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Chapter 7 — Interactive Quiz</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --green-border: rgba(34, 197, 94, 0.7);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.75);
+      --code-bg: #090e1a;
+      --code-border: #1e293b;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(34, 197, 94, 0.08), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand span.subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Elegant Signature Badge */
+    .signature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
+      user-select: none;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button.pill {
+      cursor: pointer;
+    }
+
+    button.pill:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    button.pill:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-progress {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: var(--accent-soft);
+      color: #bae6fd;
+    }
+
+    .pill-correct {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: var(--green-bg);
+      color: #86efac;
+    }
+
+    .pill-wrong {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: var(--red-bg);
+      color: #fca5a5;
+    }
+
+    .pill-progress.is-active-filter {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+    }
+
+    .pill-correct.is-active-filter {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.26);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .pill-wrong.is-active-filter {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.26);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #273549;
+      border-color: #3b4f6b;
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger-soft {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .filter-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .filter-banner.filter-wrong {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .filter-banner.filter-correct {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .filter-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .question-prompt {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-badge.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-badge.correct {
+      background: var(--green-bg);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .status-badge.wrong {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* Code Box */
+    .code-wrapper {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #22c55e; }
+
+    pre.code-block {
+      margin: 0;
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 4;
+    }
+
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-fn { color: #38bdf8; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fbbf24; }
+    .tok-com { color: #64748b; font-style: italic; }
+
+    /* Options */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #233146;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .option-content {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-top: 3px;
+    }
+
+    .option-tag {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      align-self: center;
+    }
+
+    .option-btn.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+    }
+
+    .option-btn.is-correct .option-tag {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .option-btn.is-wrong .option-tag {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.6;
+    }
+
+    /* Footer Navigation */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Results Screen */
+    .results-screen {
+      display: none;
+      text-align: center;
+      align-items: center;
+      gap: 22px;
+      padding: 32px 24px;
+    }
+
+    .results-screen.active {
+      display: flex;
+    }
+
+    .score-ring {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, var(--surface) 58%, transparent 60%),
+                  conic-gradient(var(--green) calc(var(--pct) * 1%), #1e293b 0);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .score-pct {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .score-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .results-summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .summary-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+    }
+
+    .summary-box .num {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .summary-box .lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .num-green { color: #86efac; }
+    .num-red { color: #fca5a5; }
+    .num-blue { color: #7dd3fc; }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Footer */
+    .page-footer {
+      width: 100%;
+      max-width: 860px;
+      margin: 18px auto 0;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(40, 53, 72, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 10px 28px;
+      }
+      .card {
+        padding: 18px 14px;
+      }
+      .topbar {
+        padding: 14px;
+      }
+      .results-summary-grid {
+        grid-template-columns: 1fr;
+      }
+      pre.code-block {
+        font-size: 0.88rem;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <h1>Python Chapter 7 — Interactive Quiz</h1>
+          <span class="subtitle" id="modeSubtitle">144 Questions • Immediate Feedback</span>
+        </div>
+        <div class="stats">
+          <button type="button" class="pill pill-progress is-active-filter" id="questionCounter" title="Show all questions">
+            Question 1 / 144
+          </button>
+          <button type="button" class="pill pill-correct" id="correctCounter" disabled title="Filter correct answers">
+            Correct: 0
+          </button>
+          <button type="button" class="pill pill-wrong" id="wrongCounter" disabled title="Filter wrong answers">
+            Wrong: 0
+          </button>
+          <button type="button" class="btn btn-sm" id="topShuffleBtn" title="Restart quiz in random order">
+            Shuffle &amp; Restart
+          </button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <!-- Quiz View -->
+    <section class="card" id="quizCard">
+      <div class="filter-banner hidden" id="filterBanner">
+        <span id="filterBannerText">Filtered View</span>
+        <div class="filter-banner-actions">
+          <button type="button" class="btn btn-sm" id="showAllBtn">Show All Questions</button>
+          <button type="button" class="btn btn-sm hidden" id="backToResultsBtn">Back to Results</button>
+        </div>
+      </div>
+
+      <div class="question-header">
+        <div class="question-meta">
+          <span class="item-badge" id="itemBadge">Test Item #1</span>
+          <h2 class="question-prompt">What is the output of the following Python code?</h2>
+        </div>
+        <span class="status-badge" id="statusBadge"></span>
+      </div>
+
+      <div class="code-wrapper">
+        <div class="code-bar">
+          <span class="window-dots" aria-hidden="true">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </span>
+          <span>Python 3</span>
+        </div>
+        <pre class="code-block" id="codeBlock"></pre>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button type="button" class="btn" id="prevBtn">&larr; Previous</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">Next &rarr;</button>
+        </div>
+        <div class="nav-group">
+          <span class="hint-text">Keys: A-D to answer &bull; &larr;/&rarr; to navigate</span>
+          <button type="button" class="btn btn-sm hidden" id="finishBtn">View Results</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section class="card results-screen" id="resultsCard">
+      <div class="score-ring" id="scoreRing" style="--pct: 0">
+        <div class="score-pct" id="scorePct">0%</div>
+        <div class="score-label">Final Score</div>
+      </div>
+
+      <div>
+        <h2 id="resultsHeadline" style="font-size: 1.4rem; margin-bottom: 6px;">Quiz Completed!</h2>
+        <p id="resultsSubtext" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+      </div>
+
+      <div class="results-summary-grid">
+        <div class="summary-box">
+          <div class="num num-green" id="resCorrect">0</div>
+          <div class="lbl">Correct Answers</div>
+        </div>
+        <div class="summary-box">
+          <div class="num num-red" id="resWrong">0</div>
+          <div class="lbl">Wrong Answers</div>
+        </div>
+        <div class="summary-box">
+          <div class="num num-blue" id="resUnanswered">0</div>
+          <div class="lbl">Unanswered</div>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button type="button" class="btn btn-danger-soft" id="reviewWrongBtn">
+          Review Wrong Questions Only
+        </button>
+        <button type="button" class="btn btn-primary" id="resultsShuffleBtn">
+          Shuffle &amp; Restart Quiz
+        </button>
+        <button type="button" class="btn" id="resultsRestartOrderBtn">
+          Restart in Original Order
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>Python Chapter 7 — Interactive Quiz</span>
+    <span>&bull;</span>
+    <span>Prepared by</span>
+    <span class="signature-badge">Y.R.H</span>
+  </footer>
+
+  <script>
+    const RAW_QUESTIONS = [
+  {
+    "number": 1,
+    "page": 2,
+    "code": "for x in \"CAT\":\n    print(x, end=\"\")",
+    "options": {
+      "A": "CAT CAT CAT",
+      "B": "C A T",
+      "C": "TAC",
+      "D": "CAT"
+    },
+    "correct_answer": "D",
+    "correct_text": "CAT",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 2,
+    "page": 2,
+    "code": "for x in \"aba\":\n    print(x)",
+    "options": {
+      "A": "a\nb",
+      "B": "a\nb\na\nb",
+      "C": "aba",
+      "D": "a\nb\na"
+    },
+    "correct_answer": "D",
+    "correct_text": "a\nb\na",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 3,
+    "page": 2,
+    "code": "for x in \"Hi\":\n    print(x.lower(), end=\"-\")",
+    "options": {
+      "A": "hi-",
+      "B": "H-i-",
+      "C": "h-i",
+      "D": "h-i-"
+    },
+    "correct_answer": "D",
+    "correct_text": "h-i-",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 4,
+    "page": 3,
+    "code": "for x in [4, 1, 4]:\n    print(x, end=\" \")",
+    "options": {
+      "A": "4 1",
+      "B": "4 4 1",
+      "C": "4 1 4",
+      "D": "1 4 4"
+    },
+    "correct_answer": "C",
+    "correct_text": "4 1 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 5,
+    "page": 3,
+    "code": "for x in (2, 5, 8):\n    print(x+1, end=\" \")",
+    "options": {
+      "A": "2 5 8",
+      "B": "3 6 8",
+      "C": "3 5 8",
+      "D": "3 6 9"
+    },
+    "correct_answer": "D",
+    "correct_text": "3 6 9",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 6,
+    "page": 3,
+    "code": "for x in []:\n    print(x)\nprint(\"End\")",
+    "options": {
+      "A": "End",
+      "B": "[]\nEnd",
+      "C": "No output",
+      "D": "Error"
+    },
+    "correct_answer": "A",
+    "correct_text": "End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 7,
+    "page": 4,
+    "code": "for x in \"\":\n    print(\"A\")\nprint(\"B\")",
+    "options": {
+      "A": "B",
+      "B": "No output",
+      "C": "A\nB",
+      "D": "A"
+    },
+    "correct_answer": "A",
+    "correct_text": "B",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 8,
+    "page": 4,
+    "code": "for x in [2, 3]:\n    print(x)\n    print(\"X\")",
+    "options": {
+      "A": "2\n3\nX",
+      "B": "2\nX\n3\nX",
+      "C": "X\n2\nX\n3",
+      "D": "2\n3"
+    },
+    "correct_answer": "B",
+    "correct_text": "2\nX\n3\nX",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 9,
+    "page": 5,
+    "code": "for x in [2, 3]:\n    print(x)\nprint(\"X\")",
+    "options": {
+      "A": "2\nX\n3\nX",
+      "B": "2\n3",
+      "C": "X\n2\n3",
+      "D": "2\n3\nX"
+    },
+    "correct_answer": "D",
+    "correct_text": "2\n3\nX",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 10,
+    "page": 5,
+    "code": "n = 0\nfor x in {4, 4, 7}:\n    n += 1\nprint(n)",
+    "options": {
+      "A": "0",
+      "B": "1",
+      "C": "3",
+      "D": "2"
+    },
+    "correct_answer": "D",
+    "correct_text": "2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 11,
+    "page": 6,
+    "code": "d = {2:\"B\", 1:\"A\"}\nfor x in d:\n    print(x, d[x])",
+    "options": {
+      "A": "2\n1",
+      "B": "1 A\n2 B",
+      "C": "2 B\n1 A",
+      "D": "B 2\nA 1"
+    },
+    "correct_answer": "C",
+    "correct_text": "2 B\n1 A",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 12,
+    "page": 6,
+    "code": "for x in [1, 2, 3]:\n    x = x*2\n    print(x, end=\" \")",
+    "options": {
+      "A": "2 4 6",
+      "B": "1 2 3",
+      "C": "2 4 8",
+      "D": "2 3 4"
+    },
+    "correct_answer": "A",
+    "correct_text": "2 4 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 13,
+    "page": 6,
+    "code": "for x in 5:\n    print(x)",
+    "options": {
+      "A": "TypeError",
+      "B": "No output",
+      "C": "5",
+      "D": "0 1 2 3 4"
+    },
+    "correct_answer": "A",
+    "correct_text": "TypeError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 14,
+    "page": 7,
+    "code": "for x in \"A B\":\n    print(\"*\", end=\"\")",
+    "options": {
+      "A": "***",
+      "B": "**",
+      "C": "*",
+      "D": "****"
+    },
+    "correct_answer": "A",
+    "correct_text": "***",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 15,
+    "page": 7,
+    "code": "for x in range(4):\n    print(x, end=\" \")",
+    "options": {
+      "A": "0",
+      "B": "0 1 2 3 4",
+      "C": "1 2 3",
+      "D": "0 1 2 3"
+    },
+    "correct_answer": "D",
+    "correct_text": "0 1 2 3",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 16,
+    "page": 7,
+    "code": "for x in range(2, 5):\n    print(x, end=\" \")",
+    "options": {
+      "A": "2 3 4",
+      "B": "3 4",
+      "C": "2 3 4 5",
+      "D": "2"
+    },
+    "correct_answer": "A",
+    "correct_text": "2 3 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 17,
+    "page": 8,
+    "code": "for x in range(5, 8):\n    print(x, end=\" \")",
+    "options": {
+      "A": "6 7",
+      "B": "5",
+      "C": "5 6 7 8",
+      "D": "5 6 7"
+    },
+    "correct_answer": "D",
+    "correct_text": "5 6 7",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 18,
+    "page": 8,
+    "code": "for x in range(1, 8, 2):\n    print(x, end=\" \")",
+    "options": {
+      "A": "1 3 5 7 8",
+      "B": "3 5 7",
+      "C": "1 3 5 7",
+      "D": "1"
+    },
+    "correct_answer": "C",
+    "correct_text": "1 3 5 7",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 19,
+    "page": 8,
+    "code": "for x in range(2, 9, 3):\n    print(x, end=\" \")",
+    "options": {
+      "A": "5 8",
+      "B": "2 5 8",
+      "C": "2",
+      "D": "2 5 8 9"
+    },
+    "correct_answer": "B",
+    "correct_text": "2 5 8",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 20,
+    "page": 9,
+    "code": "for x in range(10, 40, 10):\n    print(x, end=\" \")",
+    "options": {
+      "A": "20 30",
+      "B": "10 20 30 40",
+      "C": "10",
+      "D": "10 20 30"
+    },
+    "correct_answer": "D",
+    "correct_text": "10 20 30",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 21,
+    "page": 9,
+    "code": "for x in range(6, 0, -2):\n    print(x, end=\" \")",
+    "options": {
+      "A": "6",
+      "B": "6 4 2",
+      "C": "4 2",
+      "D": "6 4 2 0"
+    },
+    "correct_answer": "B",
+    "correct_text": "6 4 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 22,
+    "page": 9,
+    "code": "for x in range(5, 1, -1):\n    print(x, end=\" \")",
+    "options": {
+      "A": "5 4 3 2",
+      "B": "5",
+      "C": "4 3 2",
+      "D": "5 4 3 2 1"
+    },
+    "correct_answer": "A",
+    "correct_text": "5 4 3 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 23,
+    "page": 10,
+    "code": "for x in range(3, -2, -2):\n    print(x, end=\" \")",
+    "options": {
+      "A": "3 1 -1",
+      "B": "1 -1",
+      "C": "3",
+      "D": "3 1 -1 -2"
+    },
+    "correct_answer": "A",
+    "correct_text": "3 1 -1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 24,
+    "page": 10,
+    "code": "for x in range(0, 5, 2):\n    print(x, end=\" \")",
+    "options": {
+      "A": "0 2 4",
+      "B": "0",
+      "C": "0 2 4 5",
+      "D": "2 4"
+    },
+    "correct_answer": "A",
+    "correct_text": "0 2 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 25,
+    "page": 10,
+    "code": "for x in range(4, 4):\n    print(x, end=\" \")",
+    "options": {
+      "A": "0 1 2",
+      "B": "Error",
+      "C": "No output",
+      "D": "4"
+    },
+    "correct_answer": "C",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 26,
+    "page": 11,
+    "code": "for x in range(5, 2):\n    print(x, end=\" \")",
+    "options": {
+      "A": "5",
+      "B": "2",
+      "C": "0 1 2",
+      "D": "No output"
+    },
+    "correct_answer": "D",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 27,
+    "page": 11,
+    "code": "for x in range(1, 5, -1):\n    print(x, end=\" \")",
+    "options": {
+      "A": "0 1 2",
+      "B": "5",
+      "C": "No output",
+      "D": "1"
+    },
+    "correct_answer": "C",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 28,
+    "page": 11,
+    "code": "for x in range(0):\n    print(x, end=\" \")",
+    "options": {
+      "A": "0 1 2",
+      "B": "Error",
+      "C": "No output",
+      "D": "0"
+    },
+    "correct_answer": "C",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 29,
+    "page": 12,
+    "code": "for x in range(2, 3, 5):\n    print(x, end=\" \")",
+    "options": {
+      "A": "2 3",
+      "B": "3",
+      "C": "2",
+      "D": "No output"
+    },
+    "correct_answer": "C",
+    "correct_text": "2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 30,
+    "page": 12,
+    "code": "for x in range(7, 0, -3):\n    print(x, end=\" \")",
+    "options": {
+      "A": "7",
+      "B": "4 1",
+      "C": "7 4 1",
+      "D": "7 4 1 0"
+    },
+    "correct_answer": "C",
+    "correct_text": "7 4 1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 31,
+    "page": 12,
+    "code": "for x in range(1, 5, 0):\n    print(x)",
+    "options": {
+      "A": "ValueError",
+      "B": "1 2 3 4",
+      "C": "No output",
+      "D": "Infinite loop"
+    },
+    "correct_answer": "A",
+    "correct_text": "ValueError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 32,
+    "page": 13,
+    "code": "for x in [1, 2, 3]:\n    print(x, end=\" \")\n    if x == 2:\n        break\nprint(\"End\")",
+    "options": {
+      "A": "1 2 3 End",
+      "B": "1 End",
+      "C": "1 3 End",
+      "D": "1 2 End"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 2 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 33,
+    "page": 13,
+    "code": "for x in [1, 2, 3]:\n    print(x, end=\" \")\n    if x == 1:\n        break\nprint(\"End\")",
+    "options": {
+      "A": "2 3 End",
+      "B": "1 3 End",
+      "C": "1 2 3 End",
+      "D": "1 End"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 34,
+    "page": 14,
+    "code": "for x in [1, 2, 3]:\n    print(x, end=\" \")\n    if x == 4:\n        break\nprint(\"End\")",
+    "options": {
+      "A": "1 End",
+      "B": "2 3 End",
+      "C": "1 3 End",
+      "D": "1 2 3 End"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 35,
+    "page": 14,
+    "code": "for x in [1, 2, 3]:\n    if x == 2:\n        break\n    print(x, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "2 3 End",
+      "B": "1 3 End",
+      "C": "1 End",
+      "D": "1 2 3 End"
+    },
+    "correct_answer": "C",
+    "correct_text": "1 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 36,
+    "page": 15,
+    "code": "for x in [1, 2, 3]:\n    if x == 1:\n        break\n    print(x, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "1 3 End",
+      "B": "1 2 3 End",
+      "C": "End",
+      "D": "1 End"
+    },
+    "correct_answer": "C",
+    "correct_text": "End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 37,
+    "page": 15,
+    "code": "for x in [1, 2, 3]:\n    if x == 4:\n        break\n    print(x, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "1 2 3 End",
+      "B": "2 3 End",
+      "C": "1 3 End",
+      "D": "1 End"
+    },
+    "correct_answer": "A",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 38,
+    "page": 16,
+    "code": "for x in [1, 2, 3]:\n    print(x, end=\" \")\n    if x == 2:\n        continue\nprint(\"End\")",
+    "options": {
+      "A": "1 End",
+      "B": "1 2 3 End",
+      "C": "2 3 End",
+      "D": "1 3 End"
+    },
+    "correct_answer": "B",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 39,
+    "page": 16,
+    "code": "for x in [1, 2, 3]:\n    print(x, end=\" \")\n    if x == 1:\n        continue\nprint(\"End\")",
+    "options": {
+      "A": "1 3 End",
+      "B": "1 End",
+      "C": "2 3 End",
+      "D": "1 2 3 End"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 40,
+    "page": 17,
+    "code": "for x in [1, 2, 3]:\n    print(x, end=\" \")\n    if x == 4:\n        continue\nprint(\"End\")",
+    "options": {
+      "A": "1 End",
+      "B": "1 2 3 End",
+      "C": "1 3 End",
+      "D": "2 3 End"
+    },
+    "correct_answer": "B",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 41,
+    "page": 17,
+    "code": "for x in [1, 2, 3]:\n    if x == 2:\n        continue\n    print(x, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "1 3 End",
+      "B": "1 End",
+      "C": "1 2 3 End",
+      "D": "2 3 End"
+    },
+    "correct_answer": "A",
+    "correct_text": "1 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 42,
+    "page": 18,
+    "code": "for x in [1, 2, 3]:\n    if x == 1:\n        continue\n    print(x, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "2 3 End",
+      "B": "1 2 3 End",
+      "C": "1 3 End",
+      "D": "1 End"
+    },
+    "correct_answer": "A",
+    "correct_text": "2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 43,
+    "page": 18,
+    "code": "for x in [1, 2, 3]:\n    if x == 4:\n        continue\n    print(x, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "1 End",
+      "B": "1 2 3 End",
+      "C": "2 3 End",
+      "D": "1 3 End"
+    },
+    "correct_answer": "B",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 44,
+    "page": 19,
+    "code": "for x in \"banana\":\n    if x == \"a\":\n        continue\n    print(x, end=\"\")",
+    "options": {
+      "A": "aaa",
+      "B": "bnn",
+      "C": "b",
+      "D": "banana"
+    },
+    "correct_answer": "B",
+    "correct_text": "bnn",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 45,
+    "page": 19,
+    "code": "for x in range(1, 6):\n    if x % 2 == 0:\n        continue\n    print(x, end=\" \")",
+    "options": {
+      "A": "2 4",
+      "B": "1",
+      "C": "1 2 3 4 5",
+      "D": "1 3 5"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 3 5",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 46,
+    "page": 19,
+    "code": "for x in range(1, 6):\n    if x % 2 == 0:\n        break\n    print(x, end=\" \")",
+    "options": {
+      "A": "2",
+      "B": "1 3 5",
+      "C": "1",
+      "D": "1 2"
+    },
+    "correct_answer": "C",
+    "correct_text": "1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 47,
+    "page": 20,
+    "code": "for x in range(2):\n    print(x)\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "Done",
+      "B": "0\n1",
+      "C": "0\n1\nDone",
+      "D": "0\n1\n2\nDone"
+    },
+    "correct_answer": "C",
+    "correct_text": "0\n1\nDone",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 48,
+    "page": 20,
+    "code": "for x in range(0):\n    print(x)\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "0\nDone",
+      "B": "Done",
+      "C": "No output",
+      "D": "0"
+    },
+    "correct_answer": "B",
+    "correct_text": "Done",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 49,
+    "page": 21,
+    "code": "for x in [1, 2]:\n    if x == 2:\n        break\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "2",
+      "B": "1",
+      "C": "No output",
+      "D": "Done"
+    },
+    "correct_answer": "C",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 50,
+    "page": 21,
+    "code": "for x in [1, 2]:\n    if x == 3:\n        break\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "Done",
+      "B": "No output",
+      "C": "1\n2",
+      "D": "3"
+    },
+    "correct_answer": "A",
+    "correct_text": "Done",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 51,
+    "page": 22,
+    "code": "for x in [1, 2]:\n    if x == 2:\n        continue\n    print(x)\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "1\nDone",
+      "B": "Done",
+      "C": "1\n2\nDone",
+      "D": "1"
+    },
+    "correct_answer": "A",
+    "correct_text": "1\nDone",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 52,
+    "page": 22,
+    "code": "for x in [1, 2]:\n    print(x)\n    if x == 2: break\nelse:\n    print(\"Done\")\nprint(\"End\")",
+    "options": {
+      "A": "1\n2\nDone\nEnd",
+      "B": "1\n2\nEnd",
+      "C": "1\n2",
+      "D": "1\nEnd"
+    },
+    "correct_answer": "B",
+    "correct_text": "1\n2\nEnd",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 53,
+    "page": 23,
+    "code": "for x in [1, 2]:\n    continue\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "No output",
+      "B": "Done",
+      "C": "Error",
+      "D": "1\n2"
+    },
+    "correct_answer": "B",
+    "correct_text": "Done",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 54,
+    "page": 23,
+    "code": "for x in range(1, 3):\n    for y in range(1, 3):\n        print(x*y, end=\" \")",
+    "options": {
+      "A": "1 4",
+      "B": "1 2 4",
+      "C": "1 2 3 4",
+      "D": "1 2 2 4"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 2 2 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 55,
+    "page": 24,
+    "code": "for x in [1, 2]:\n    for y in [3, 4]:\n        print(x, y)",
+    "options": {
+      "A": "1 3\n2 3\n1 4\n2 4",
+      "B": "1 3\n2 4",
+      "C": "3 1\n4 1\n3 2\n4 2",
+      "D": "1 3\n1 4\n2 3\n2 4"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 3\n1 4\n2 3\n2 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 56,
+    "page": 24,
+    "code": "for x in range(2):\n    for y in range(3):\n        print(\"*\", end=\"\")",
+    "options": {
+      "A": "*****",
+      "B": "***",
+      "C": "******",
+      "D": "**"
+    },
+    "correct_answer": "C",
+    "correct_text": "******",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 57,
+    "page": 25,
+    "code": "for x in range(2):\n    for y in range(3):\n        print(\"A\", end=\"\")\n    print(\"B\", end=\"\")",
+    "options": {
+      "A": "AAABAAAB",
+      "B": "AAAAAABB",
+      "C": "AAAB",
+      "D": "AABAAB"
+    },
+    "correct_answer": "A",
+    "correct_text": "AAABAAAB",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 58,
+    "page": 25,
+    "code": "for x in range(3):\n    for y in range(0):\n        print(x)\n    print(\"X\", end=\"\")",
+    "options": {
+      "A": "X",
+      "B": "XX",
+      "C": "No output",
+      "D": "XXX"
+    },
+    "correct_answer": "D",
+    "correct_text": "XXX",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 59,
+    "page": 25,
+    "code": "n = 0\nfor x in range(2):\n    for y in range(4):\n        n += 1\nprint(n)",
+    "options": {
+      "A": "8",
+      "B": "4",
+      "C": "2",
+      "D": "6"
+    },
+    "correct_answer": "A",
+    "correct_text": "8",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 60,
+    "page": 26,
+    "code": "for x in range(2, 4):\n    for y in range(1, 3):\n        print(f\"{x}*{y} =\", x*y)",
+    "options": {
+      "A": "2*1 = 2\n2*2 = 4",
+      "B": "2*1 = 2\n2*2 = 4\n3*1 = 3\n3*2 = 6",
+      "C": "2*1 = 2\n3*1 = 3\n2*2 = 4\n3*2 = 6",
+      "D": "2*1 = 2\n3*2 = 6"
+    },
+    "correct_answer": "B",
+    "correct_text": "2*1 = 2\n2*2 = 4\n3*1 = 3\n3*2 = 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 61,
+    "page": 26,
+    "code": "for x in range(2):\n    for y in range(2):\n        if y == 1: break\n        print(x, end=\" \")",
+    "options": {
+      "A": "1",
+      "B": "0 1",
+      "C": "0",
+      "D": "0 0 1 1"
+    },
+    "correct_answer": "B",
+    "correct_text": "0 1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 62,
+    "page": 27,
+    "code": "i = 1\nwhile i < 4:\n    print(i, end=\" \")\n    i += 1\nprint(\"End\")",
+    "options": {
+      "A": "1 End",
+      "B": "4 End",
+      "C": "1 2 3 End",
+      "D": "1 4 End"
+    },
+    "correct_answer": "C",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 63,
+    "page": 27,
+    "code": "i = 1\nwhile i <= 4:\n    print(i, end=\" \")\n    i += 1\nprint(\"End\")",
+    "options": {
+      "A": "1 End",
+      "B": "1 2 3 4 End",
+      "C": "1 4 End",
+      "D": "4 End"
+    },
+    "correct_answer": "B",
+    "correct_text": "1 2 3 4 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 64,
+    "page": 28,
+    "code": "i = 0\nwhile i < 3:\n    i += 1\n    print(i, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "1 2 3 End",
+      "B": "0 End",
+      "C": "3 End",
+      "D": "0 3 End"
+    },
+    "correct_answer": "A",
+    "correct_text": "1 2 3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 65,
+    "page": 28,
+    "code": "i = 2\nwhile i < 8:\n    print(i, end=\" \")\n    i += 2\nprint(\"End\")",
+    "options": {
+      "A": "2 End",
+      "B": "2 8 End",
+      "C": "8 End",
+      "D": "2 4 6 End"
+    },
+    "correct_answer": "D",
+    "correct_text": "2 4 6 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 66,
+    "page": 29,
+    "code": "i = 2\nwhile i <= 8:\n    i += 2\n    print(i, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "8 End",
+      "B": "2 End",
+      "C": "2 8 End",
+      "D": "4 6 8 10 End"
+    },
+    "correct_answer": "D",
+    "correct_text": "4 6 8 10 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 67,
+    "page": 29,
+    "code": "i = 5\nwhile i > 1:\n    print(i, end=\" \")\n    i += -1\nprint(\"End\")",
+    "options": {
+      "A": "5 4 3 2 End",
+      "B": "1 End",
+      "C": "5 1 End",
+      "D": "5 End"
+    },
+    "correct_answer": "A",
+    "correct_text": "5 4 3 2 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 68,
+    "page": 30,
+    "code": "i = 5\nwhile i >= 1:\n    print(i, end=\" \")\n    i += -2\nprint(\"End\")",
+    "options": {
+      "A": "5 1 End",
+      "B": "5 3 1 End",
+      "C": "5 End",
+      "D": "1 End"
+    },
+    "correct_answer": "B",
+    "correct_text": "5 3 1 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 69,
+    "page": 30,
+    "code": "i = 3\nwhile i < 3:\n    print(i, end=\" \")\n    i += 1\nprint(\"End\")",
+    "options": {
+      "A": "3 End",
+      "B": "No output",
+      "C": "3 3 End",
+      "D": "End"
+    },
+    "correct_answer": "D",
+    "correct_text": "End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 70,
+    "page": 31,
+    "code": "i = 3\nwhile i <= 3:\n    print(i, end=\" \")\n    i += 1\nprint(\"End\")",
+    "options": {
+      "A": "No output",
+      "B": "3 3 End",
+      "C": "3 End",
+      "D": "End"
+    },
+    "correct_answer": "C",
+    "correct_text": "3 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 71,
+    "page": 31,
+    "code": "i = 0\nwhile i < 5:\n    i += 2\n    print(i, end=\" \")\nprint(\"End\")",
+    "options": {
+      "A": "0 5 End",
+      "B": "2 4 6 End",
+      "C": "5 End",
+      "D": "0 End"
+    },
+    "correct_answer": "B",
+    "correct_text": "2 4 6 End",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 72,
+    "page": 32,
+    "code": "i = 0\ntotal = 0\nwhile i <= 6:\n    total += i\n    i += 2\nprint(total)",
+    "options": {
+      "A": "12",
+      "B": "13",
+      "C": "10",
+      "D": "18"
+    },
+    "correct_answer": "A",
+    "correct_text": "12",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 73,
+    "page": 32,
+    "code": "i = 1\ntotal = 0\nwhile i <= 7:\n    total += i\n    i += 2\nprint(total)",
+    "options": {
+      "A": "16",
+      "B": "13",
+      "C": "14",
+      "D": "23"
+    },
+    "correct_answer": "A",
+    "correct_text": "16",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 74,
+    "page": 33,
+    "code": "i = 0\ntotal = 0\nwhile i <= 10:\n    total += i\n    i += 2\nprint(total)",
+    "options": {
+      "A": "30",
+      "B": "40",
+      "C": "31",
+      "D": "28"
+    },
+    "correct_answer": "A",
+    "correct_text": "30",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 75,
+    "page": 33,
+    "code": "i = 1\ntotal = 0\nwhile i <= 9:\n    total += i\n    i += 2\nprint(total)",
+    "options": {
+      "A": "34",
+      "B": "22",
+      "C": "23",
+      "D": "25"
+    },
+    "correct_answer": "D",
+    "correct_text": "25",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 76,
+    "page": 34,
+    "code": "i = 2\ntotal = 0\nwhile i <= 8:\n    total += i\n    i += 2\nprint(total)",
+    "options": {
+      "A": "16",
+      "B": "18",
+      "C": "20",
+      "D": "28"
+    },
+    "correct_answer": "C",
+    "correct_text": "20",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 77,
+    "page": 34,
+    "code": "i = 3\ntotal = 0\nwhile i <= 9:\n    total += i\n    i += 3\nprint(total)",
+    "options": {
+      "A": "15",
+      "B": "27",
+      "C": "18",
+      "D": "12"
+    },
+    "correct_answer": "C",
+    "correct_text": "18",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 78,
+    "page": 35,
+    "code": "i = 1\ntotal = 0\nwhile i <= 4:\n    total += i\n    i += 1\nprint(total)",
+    "options": {
+      "A": "8",
+      "B": "14",
+      "C": "9",
+      "D": "10"
+    },
+    "correct_answer": "D",
+    "correct_text": "10",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 79,
+    "page": 35,
+    "code": "i = 4\ntotal = 0\nwhile i >= 1:\n    total += i\n    i += -1\nprint(total)",
+    "options": {
+      "A": "7",
+      "B": "0",
+      "C": "10",
+      "D": "11"
+    },
+    "correct_answer": "C",
+    "correct_text": "10",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 80,
+    "page": 36,
+    "code": "i = 0\nwhile i < 3:\n    i += 1\n    print(\"Hi\", end=\" \")",
+    "options": {
+      "A": "Hi Hi",
+      "B": "Hi",
+      "C": "Hi Hi Hi Hi",
+      "D": "Hi Hi Hi"
+    },
+    "correct_answer": "D",
+    "correct_text": "Hi Hi Hi",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 81,
+    "page": 36,
+    "code": "i = 1\ntotal = 0\nwhile i < 4:\n    total += i\n    print(total, end=\" \")\n    i += 1",
+    "options": {
+      "A": "1 3 6",
+      "B": "1 3 5",
+      "C": "1 2 3",
+      "D": "6"
+    },
+    "correct_answer": "A",
+    "correct_text": "1 3 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 82,
+    "page": 37,
+    "code": "i = 0\nwhile i < 4:\n    i += 2\nprint(i)",
+    "options": {
+      "A": "4",
+      "B": "2",
+      "C": "0",
+      "D": "6"
+    },
+    "correct_answer": "A",
+    "correct_text": "4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 83,
+    "page": 37,
+    "code": "i = 1\nwhile i < 4:\n    print(i, end=\" \")\n    if i == 2: break\n    i += 1",
+    "options": {
+      "A": "1",
+      "B": "2",
+      "C": "1 2 3",
+      "D": "1 2"
+    },
+    "correct_answer": "D",
+    "correct_text": "1 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 84,
+    "page": 38,
+    "code": "i = 1\nwhile i < 4:\n    if i == 2: break\n    print(i, end=\" \")\n    i += 1",
+    "options": {
+      "A": "1 2 3",
+      "B": "1",
+      "C": "2",
+      "D": "1 2"
+    },
+    "correct_answer": "B",
+    "correct_text": "1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 85,
+    "page": 38,
+    "code": "i = 0\nwhile i < 4:\n    i += 1\n    if i == 2: continue\n    print(i, end=\" \")",
+    "options": {
+      "A": "1",
+      "B": "1 3 4",
+      "C": "1 3",
+      "D": "1 2 3 4"
+    },
+    "correct_answer": "B",
+    "correct_text": "1 3 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 86,
+    "page": 39,
+    "code": "i = 0\nwhile i < 4:\n    i += 1\n    if i % 2 == 0: continue\n    print(i, end=\" \")",
+    "options": {
+      "A": "2 4",
+      "B": "1 3",
+      "C": "1",
+      "D": "1 2 3 4"
+    },
+    "correct_answer": "B",
+    "correct_text": "1 3",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 87,
+    "page": 39,
+    "code": "i = 3\nwhile i < 2:\n    print(i)\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "3\nDone",
+      "B": "Done",
+      "C": "No output",
+      "D": "3"
+    },
+    "correct_answer": "B",
+    "correct_text": "Done",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 88,
+    "page": 40,
+    "code": "i = 1\nwhile i < 3:\n    print(i)\n    i += 1\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "1\n2",
+      "B": "1\n2\nDone",
+      "C": "Done",
+      "D": "1\n2\n3\nDone"
+    },
+    "correct_answer": "B",
+    "correct_text": "1\n2\nDone",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 89,
+    "page": 40,
+    "code": "i = 1\nwhile i < 3:\n    if i == 2: break\n    i += 1\nelse:\n    print(\"Done\")\nprint(i)",
+    "options": {
+      "A": "1",
+      "B": "Done\n2",
+      "C": "2",
+      "D": "3"
+    },
+    "correct_answer": "C",
+    "correct_text": "2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 90,
+    "page": 41,
+    "code": "i = 0\nwhile i < 2:\n    i += 1\n    continue\nelse:\n    print(\"Done\")",
+    "options": {
+      "A": "No output",
+      "B": "Done",
+      "C": "Infinite loop",
+      "D": "1\n2"
+    },
+    "correct_answer": "B",
+    "correct_text": "Done",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 91,
+    "page": 41,
+    "code": "while True:\n    print(\"Hi\")",
+    "options": {
+      "A": "Infinite loop",
+      "B": "SyntaxError",
+      "C": "No output",
+      "D": "Hi"
+    },
+    "correct_answer": "A",
+    "correct_text": "Infinite loop",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 92,
+    "page": 41,
+    "code": "while 1 == 1:\n    print(\"A\")",
+    "options": {
+      "A": "Infinite loop",
+      "B": "SyntaxError",
+      "C": "No output",
+      "D": "A"
+    },
+    "correct_answer": "A",
+    "correct_text": "Infinite loop",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 93,
+    "page": 42,
+    "code": "i = 1\nwhile i < 3:\n    print(i)",
+    "options": {
+      "A": "1\n2",
+      "B": "1",
+      "C": "Infinite loop",
+      "D": "No output"
+    },
+    "correct_answer": "C",
+    "correct_text": "Infinite loop",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 94,
+    "page": 42,
+    "code": "i = 1\nwhile i < 3:\n    if i == 1: continue\n    i += 1",
+    "options": {
+      "A": "1",
+      "B": "No output",
+      "C": "Infinite loop  حلقة ال نهائية",
+      "D": "2"
+    },
+    "correct_answer": "C",
+    "correct_text": "Infinite loop  حلقة ال نهائية",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 95,
+    "page": 42,
+    "code": "while True:\n    print(\"A\")\n    break",
+    "options": {
+      "A": "Infinite loop",
+      "B": "A\nA",
+      "C": "A",
+      "D": "No output"
+    },
+    "correct_answer": "C",
+    "correct_text": "A",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 96,
+    "page": 43,
+    "code": "while False:\n    print(\"A\")",
+    "options": {
+      "A": "No output",
+      "B": "Infinite loop",
+      "C": "SyntaxError",
+      "D": "A"
+    },
+    "correct_answer": "A",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 97,
+    "page": 43,
+    "code": "for i in range(3): print(i, end=\" \")",
+    "options": {
+      "A": "0 1 2 3",
+      "B": "1 2 3",
+      "C": "3",
+      "D": "0 1 2"
+    },
+    "correct_answer": "D",
+    "correct_text": "0 1 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 98,
+    "page": 43,
+    "code": "for x in [3, 1]: print(x*2, end=\" \")",
+    "options": {
+      "A": "6 2",
+      "B": "6 1",
+      "C": "3 1",
+      "D": "2 6"
+    },
+    "correct_answer": "A",
+    "correct_text": "6 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 99,
+    "page": 44,
+    "code": "a = [8, 4, 6]\nfor i in range(len(a)):\n    print(i, end=\" \")",
+    "options": {
+      "A": "1 2 3",
+      "B": "8 4 6",
+      "C": "0 1 2",
+      "D": "0 1 2 3"
+    },
+    "correct_answer": "C",
+    "correct_text": "0 1 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 100,
+    "page": 44,
+    "code": "a = [8, 4, 6]\nfor i in range(len(a)):\n    print(a[i], end=\" \")",
+    "options": {
+      "A": "0 1 2",
+      "B": "8 4 6",
+      "C": "8 4",
+      "D": "4 6 8"
+    },
+    "correct_answer": "B",
+    "correct_text": "8 4 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 101,
+    "page": 44,
+    "code": "a = [8, 4]\nfor i in range(len(a)):\n    print(i, a[i])",
+    "options": {
+      "A": "0\n1",
+      "B": "0 8\n1 4",
+      "C": "8 0\n4 1",
+      "D": "1 8\n2 4"
+    },
+    "correct_answer": "B",
+    "correct_text": "0 8\n1 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 102,
+    "page": 45,
+    "code": "a = [8, 4, 6]\ni = 0\nwhile i < len(a):\n    print(a[i], end=\" \")\n    i += 1",
+    "options": {
+      "A": "8 4",
+      "B": "0 1 2",
+      "C": "8 4 6",
+      "D": "4 6"
+    },
+    "correct_answer": "C",
+    "correct_text": "8 4 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 103,
+    "page": 45,
+    "code": "a = [8, 4, 6]\ni = 1\nwhile i < len(a):\n    print(a[i], end=\" \")\n    i += 1",
+    "options": {
+      "A": "4 6",
+      "B": "8 4 6",
+      "C": "8 4",
+      "D": "1 2"
+    },
+    "correct_answer": "A",
+    "correct_text": "4 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 104,
+    "page": 46,
+    "code": "a = [8, 4]\nfor i in range(len(a)+1):\n    print(a[i])",
+    "options": {
+      "A": "8\n4\n0",
+      "B": "8\n4",
+      "C": "IndexError",
+      "D": "8\n4\nIndexError"
+    },
+    "correct_answer": "D",
+    "correct_text": "8\n4\nIndexError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 105,
+    "page": 46,
+    "code": "a = [8, 4, 6]\nfor i in range(len(a)-1, -1, -1):\n    print(a[i], end=\" \")",
+    "options": {
+      "A": "6 4",
+      "B": "2 1 0",
+      "C": "6 4 8",
+      "D": "8 4 6"
+    },
+    "correct_answer": "C",
+    "correct_text": "6 4 8",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 106,
+    "page": 47,
+    "code": "a = []\ni = 0\nwhile i < len(a):\n    print(a[i])\n    i += 1",
+    "options": {
+      "A": "0",
+      "B": "No output",
+      "C": "[]",
+      "D": "IndexError"
+    },
+    "correct_answer": "B",
+    "correct_text": "No output",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 107,
+    "page": 47,
+    "code": "a = [\"cat\", \"dog\", \"ant\"]\nb = []\nfor x in a:\n    if \"a\" in x:\n        b.append(x)\nprint(b)",
+    "options": {
+      "A": "['a', 'a']",
+      "B": "['dog']",
+      "C": "['cat', 'dog', 'ant']",
+      "D": "['cat', 'ant']"
+    },
+    "correct_answer": "D",
+    "correct_text": "['cat', 'ant']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 108,
+    "page": 48,
+    "code": "a = [2, 1, 2]\nb = [x for x in a]\nprint(b)",
+    "options": {
+      "A": "[2, 1]",
+      "B": "[2, 1, 2]",
+      "C": "[0, 1, 2]",
+      "D": "[1, 2]"
+    },
+    "correct_answer": "B",
+    "correct_text": "[2, 1, 2]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 109,
+    "page": 48,
+    "code": "a = [\"cat\", \"dog\", \"ant\"]\nprint([x for x in a if \"a\" in x])",
+    "options": {
+      "A": "['cat', 'ant']",
+      "B": "['a']",
+      "C": "['cat', 'dog', 'ant']",
+      "D": "['dog']"
+    },
+    "correct_answer": "A",
+    "correct_text": "['cat', 'ant']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 110,
+    "page": 48,
+    "code": "a = [\"cat\", \"dog\", \"ant\"]\nprint([x for x in a if \"a\" not in x])",
+    "options": {
+      "A": "['dog']",
+      "B": "[]",
+      "C": "['a']",
+      "D": "['cat', 'ant']"
+    },
+    "correct_answer": "A",
+    "correct_text": "['dog']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 111,
+    "page": 49,
+    "code": "a = [\"cat\", \"dog\", \"cat\"]\nprint([x for x in a if x != \"cat\"])",
+    "options": {
+      "A": "['dog', 'cat']",
+      "B": "['dog']",
+      "C": "['cat', 'cat']",
+      "D": "['cat']"
+    },
+    "correct_answer": "B",
+    "correct_text": "['dog']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 112,
+    "page": 49,
+    "code": "a = [10, 20, 30, 40]\nprint([x for x in a if x <= 30])",
+    "options": {
+      "A": "[10, 20]",
+      "B": "[30, 40]",
+      "C": "[10, 20, 30, 40]",
+      "D": "[10, 20, 30]"
+    },
+    "correct_answer": "D",
+    "correct_text": "[10, 20, 30]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 113,
+    "page": 49,
+    "code": "a = [10, 20, 30, 40]\nprint([x for x in a if x < 30])",
+    "options": {
+      "A": "[30, 40]",
+      "B": "[10, 20, 30, 40]",
+      "C": "[10, 20]",
+      "D": "[10, 20, 30]"
+    },
+    "correct_answer": "C",
+    "correct_text": "[10, 20]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 114,
+    "page": 50,
+    "code": "print([x for x in range(3)])",
+    "options": {
+      "A": "[3]",
+      "B": "[0, 1, 2]",
+      "C": "[1, 2, 3]",
+      "D": "[0, 1, 2, 3]"
+    },
+    "correct_answer": "B",
+    "correct_text": "[0, 1, 2]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 115,
+    "page": 50,
+    "code": "print([x for x in range(10, 50, 10) if x <= 30])",
+    "options": {
+      "A": "[30, 40]",
+      "B": "[10, 20, 30]",
+      "C": "[10, 20]",
+      "D": "[10, 20, 30, 40]"
+    },
+    "correct_answer": "B",
+    "correct_text": "[10, 20, 30]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 116,
+    "page": 50,
+    "code": "print([x for x in range(5, 0, -2)])",
+    "options": {
+      "A": "[1, 3, 5]",
+      "B": "[5, 4, 3, 2, 1]",
+      "C": "[5, 3, 1, 0]",
+      "D": "[5, 3, 1]"
+    },
+    "correct_answer": "D",
+    "correct_text": "[5, 3, 1]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 117,
+    "page": 50,
+    "code": "a = [\"Cat\", \"ant\"]\nprint([x.upper() for x in a])",
+    "options": {
+      "A": "['CAT', 'ANT']",
+      "B": "['cat', 'ant']",
+      "C": "['Cat', 'ant']",
+      "D": "['CAT', 'ant']"
+    },
+    "correct_answer": "A",
+    "correct_text": "['CAT', 'ANT']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 118,
+    "page": 51,
+    "code": "a = [\"Cat\", \"ant\"]\nb = [x.upper() for x in a]\nprint(a)",
+    "options": {
+      "A": "[]",
+      "B": "['cat', 'ant']",
+      "C": "['Cat', 'ant']",
+      "D": "['CAT', 'ANT']"
+    },
+    "correct_answer": "C",
+    "correct_text": "['Cat', 'ant']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 119,
+    "page": 51,
+    "code": "a = [\"cat\", \"dog\", \"ant\"]\nprint([\"Hi\" for x in a])",
+    "options": {
+      "A": "['Hi', 'Hi']",
+      "B": "['Hi', 'Hi', 'Hi']",
+      "C": "['Hi']",
+      "D": "['cat', 'dog', 'ant']"
+    },
+    "correct_answer": "B",
+    "correct_text": "['Hi', 'Hi', 'Hi']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 120,
+    "page": 51,
+    "code": "a = [\"cat\", \"dog\", \"ant\"]\nprint([\"Hi\" for x in a if \"a\" in x])",
+    "options": {
+      "A": "['Hi', 'Hi']",
+      "B": "['Hi', 'Hi', 'Hi']",
+      "C": "['cat', 'ant']",
+      "D": "['Hi']"
+    },
+    "correct_answer": "A",
+    "correct_text": "['Hi', 'Hi']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 121,
+    "page": 52,
+    "code": "print([x*2 for x in range(1, 4)])",
+    "options": {
+      "A": "[0, 2, 4]",
+      "B": "[1, 2, 3]",
+      "C": "[2, 4, 6, 8]",
+      "D": "[2, 4, 6]"
+    },
+    "correct_answer": "D",
+    "correct_text": "[2, 4, 6]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 122,
+    "page": 52,
+    "code": "print([x*2 for x in range(1, 5) if x > 2])",
+    "options": {
+      "A": "[3, 4]",
+      "B": "[6, 8]",
+      "C": "[2, 4, 6, 8]",
+      "D": "[4, 6, 8]"
+    },
+    "correct_answer": "B",
+    "correct_text": "[6, 8]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 123,
+    "page": 52,
+    "code": "print([x for x in [1, 2] if x > 5])",
+    "options": {
+      "A": "[5]",
+      "B": "[1, 2]",
+      "C": "[]",
+      "D": "No output"
+    },
+    "correct_answer": "C",
+    "correct_text": "[]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 124,
+    "page": 52,
+    "code": "print([x for x in range(6) if x % 2 == 0])",
+    "options": {
+      "A": "[0, 2, 4]",
+      "B": "[1, 3, 5]",
+      "C": "[0, 2, 4, 6]",
+      "D": "[2, 4, 6]"
+    },
+    "correct_answer": "A",
+    "correct_text": "[0, 2, 4]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 125,
+    "page": 53,
+    "code": "a = [\"Apple\", \"ant\", \"dog\"]\nprint([x for x in a if \"a\" in x])",
+    "options": {
+      "A": "['dog']",
+      "B": "['ant']",
+      "C": "['Apple']",
+      "D": "['Apple', 'ant']"
+    },
+    "correct_answer": "B",
+    "correct_text": "['ant']",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 126,
+    "page": 53,
+    "code": "a = [\"cat\", \"a\", \"dog\"]\nprint([len(x) for x in a])",
+    "options": {
+      "A": "[3, 3, 3]",
+      "B": "[1, 3, 3]",
+      "C": "[\"cat\", \"a\", \"dog\"]",
+      "D": "[3, 1, 3]"
+    },
+    "correct_answer": "D",
+    "correct_text": "[3, 1, 3]",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 127,
+    "page": 53,
+    "code": "a = (4, 2, 4)\nfor x in a:\n    print(x, end=\" \")",
+    "options": {
+      "A": "4 2 4",
+      "B": "4 2",
+      "C": "0 1 2",
+      "D": "2 4 4"
+    },
+    "correct_answer": "A",
+    "correct_text": "4 2 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 128,
+    "page": 54,
+    "code": "a = (4, 2)\nfor i in range(len(a)):\n    print(i, a[i])",
+    "options": {
+      "A": "0\n1",
+      "B": "0 4\n1 2",
+      "C": "4 0\n2 1",
+      "D": "1 4\n2 2"
+    },
+    "correct_answer": "B",
+    "correct_text": "0 4\n1 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 129,
+    "page": 54,
+    "code": "a = (4, 2, 6)\ni = 0\nwhile i < len(a):\n    print(a[i], end=\" \")\n    i += 1",
+    "options": {
+      "A": "2 6",
+      "B": "4 2 6",
+      "C": "0 1 2",
+      "D": "4 2"
+    },
+    "correct_answer": "B",
+    "correct_text": "4 2 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 130,
+    "page": 55,
+    "code": "a = (4, 2)\nfor i in range(len(a)):\n    print(i, end=\" \")",
+    "options": {
+      "A": "4 2",
+      "B": "0 1",
+      "C": "0 1 2",
+      "D": "1 2"
+    },
+    "correct_answer": "B",
+    "correct_text": "0 1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 131,
+    "page": 55,
+    "code": "a = {2, 4, 2}\ntotal = 0\nfor x in a:\n    total += x\nprint(total)",
+    "options": {
+      "A": "4",
+      "B": "2",
+      "C": "6",
+      "D": "8"
+    },
+    "correct_answer": "C",
+    "correct_text": "6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 132,
+    "page": 55,
+    "code": "a = {\"A\", \"B\", \"A\"}\nfor x in a:\n    print(\"*\", end=\"\")",
+    "options": {
+      "A": "*",
+      "B": "**",
+      "C": "***",
+      "D": "No output"
+    },
+    "correct_answer": "B",
+    "correct_text": "**",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 133,
+    "page": 56,
+    "code": "a = {4, 2}\nfor i in range(len(a)):\n    print(a[i])",
+    "options": {
+      "A": "2\n4",
+      "B": "TypeError",
+      "C": "IndexError",
+      "D": "4\n2"
+    },
+    "correct_answer": "B",
+    "correct_text": "TypeError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 134,
+    "page": 56,
+    "code": "a = {4, 2}\ni = 0\nwhile i < len(a):\n    print(a[i])\n    i += 1",
+    "options": {
+      "A": "IndexError",
+      "B": "4\n2",
+      "C": "TypeError",
+      "D": "2\n4"
+    },
+    "correct_answer": "C",
+    "correct_text": "TypeError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 135,
+    "page": 57,
+    "code": "a = {4, 2}\nfor i in range(len(a)):\n    print(i)\n    print(a[i])",
+    "options": {
+      "A": "0\n4\n1\n2",
+      "B": "TypeError",
+      "C": "0\n1",
+      "D": "0\nTypeError"
+    },
+    "correct_answer": "D",
+    "correct_text": "0\nTypeError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 136,
+    "page": 57,
+    "code": "d = {\"A\": 4, \"B\": 2}\nfor x in d:\n    print(x, end=\" \")",
+    "options": {
+      "A": "0 1",
+      "B": "4 2",
+      "C": "A B",
+      "D": "B A"
+    },
+    "correct_answer": "C",
+    "correct_text": "A B",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 137,
+    "page": 58,
+    "code": "d = {\"A\": 4, \"B\": 2}\nfor x in d:\n    print(d[x], end=\" \")",
+    "options": {
+      "A": "2 4",
+      "B": "0 1",
+      "C": "4 2",
+      "D": "A B"
+    },
+    "correct_answer": "C",
+    "correct_text": "4 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 138,
+    "page": 58,
+    "code": "d = {\"A\": 4, \"B\": 2}\nfor x in d.keys():\n    print(x, end=\" \")",
+    "options": {
+      "A": "A B",
+      "B": "B A",
+      "C": "4 2",
+      "D": "0 1"
+    },
+    "correct_answer": "A",
+    "correct_text": "A B",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 139,
+    "page": 58,
+    "code": "d = {\"A\": 4, \"B\": 4}\nfor x in d.values():\n    print(x, end=\" \")",
+    "options": {
+      "A": "0 1",
+      "B": "A B",
+      "C": "4",
+      "D": "4 4"
+    },
+    "correct_answer": "D",
+    "correct_text": "4 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 140,
+    "page": 59,
+    "code": "d = {\"A\": 4, \"B\": 2}\nfor x in d.items():\n    print(x)",
+    "options": {
+      "A": "A\nB",
+      "B": "('B', 2)\n('A', 4)",
+      "C": "4\n2",
+      "D": "('A', 4)\n('B', 2)"
+    },
+    "correct_answer": "D",
+    "correct_text": "('A', 4)\n('B', 2)",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 141,
+    "page": 59,
+    "code": "d = {\"A\": 4, \"B\": 2}\ntotal = 0\nfor x in d.values():\n    total += x\nprint(total)",
+    "options": {
+      "A": "0",
+      "B": "4",
+      "C": "2",
+      "D": "6"
+    },
+    "correct_answer": "D",
+    "correct_text": "6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 142,
+    "page": 60,
+    "code": "d = {\"A\": 4, \"B\": 2}\nfor x in d:\n    print(x, d[x])",
+    "options": {
+      "A": "4\n2",
+      "B": "4 A\n2 B",
+      "C": "A 4\nB 2",
+      "D": "A\nB"
+    },
+    "correct_answer": "C",
+    "correct_text": "A 4\nB 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 143,
+    "page": 60,
+    "code": "d = {1: \"A\", 2: \"B\"}\nfor x in d.values():\n    print(d[x])",
+    "options": {
+      "A": "A\nB",
+      "B": "TypeError",
+      "C": "KeyError",
+      "D": "1\n2"
+    },
+    "correct_answer": "C",
+    "correct_text": "KeyError",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 144,
+    "page": 61,
+    "code": "d = {\"A\": 4, \"B\": 2}\nfor x in d.keys():\n    if x == \"B\": break\n    print(d[x])",
+    "options": {
+      "A": "A",
+      "B": "2",
+      "C": "4",
+      "D": "4\n2"
+    },
+    "correct_answer": "C",
+    "correct_text": "4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  }
+];
+
+    const state = {
+      deck: [...RAW_QUESTIONS],
+      currentIndex: 0,
+      answers: {}, // { [question.number]: "A" | "B" | "C" | "D" }
+      filter: "all", // "all" | "correct" | "wrong"
+      filteredDeck: [],
+      filterIndex: 0,
+      view: "quiz", // "quiz" | "results"
+      openedFromResults: false,
+      isShuffled: false
+    };
+
+    const el = {
+      modeSubtitle: document.getElementById("modeSubtitle"),
+      questionCounter: document.getElementById("questionCounter"),
+      correctCounter: document.getElementById("correctCounter"),
+      wrongCounter: document.getElementById("wrongCounter"),
+      progressFill: document.getElementById("progressFill"),
+      topShuffleBtn: document.getElementById("topShuffleBtn"),
+      quizCard: document.getElementById("quizCard"),
+      resultsCard: document.getElementById("resultsCard"),
+      filterBanner: document.getElementById("filterBanner"),
+      filterBannerText: document.getElementById("filterBannerText"),
+      showAllBtn: document.getElementById("showAllBtn"),
+      backToResultsBtn: document.getElementById("backToResultsBtn"),
+      itemBadge: document.getElementById("itemBadge"),
+      statusBadge: document.getElementById("statusBadge"),
+      codeBlock: document.getElementById("codeBlock"),
+      optionsGrid: document.getElementById("optionsGrid"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      finishBtn: document.getElementById("finishBtn"),
+      scoreRing: document.getElementById("scoreRing"),
+      scorePct: document.getElementById("scorePct"),
+      resultsHeadline: document.getElementById("resultsHeadline"),
+      resultsSubtext: document.getElementById("resultsSubtext"),
+      resCorrect: document.getElementById("resCorrect"),
+      resWrong: document.getElementById("resWrong"),
+      resUnanswered: document.getElementById("resUnanswered"),
+      reviewWrongBtn: document.getElementById("reviewWrongBtn"),
+      resultsShuffleBtn: document.getElementById("resultsShuffleBtn"),
+      resultsRestartOrderBtn: document.getElementById("resultsRestartOrderBtn")
+    };
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function computeStats() {
+      const correctList = [];
+      const wrongList = [];
+
+      for (const q of state.deck) {
+        const chosen = state.answers[q.number];
+        if (!chosen) continue;
+        if (chosen === q.correct_answer) {
+          correctList.push(q);
+        } else {
+          wrongList.push(q);
+        }
+      }
+
+      const correct = correctList.length;
+      const wrong = wrongList.length;
+      const answered = correct + wrong;
+      const unanswered = state.deck.length - answered;
+      return { correct, wrong, answered, unanswered, correctList, wrongList };
+    }
+
+    function renderHighlightedCode(codeText, container) {
+      container.innerHTML = "";
+      const tokenRegex = /(\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|#.*$|\b(?:True|False|None|and|or|not|if|else|elif|for|while|in|def|return|import|from|as|class|try|except|finally|break|continue|pass)\b|\b(?:print|type|int|float|str|complex|bool|len|input|range|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip)\b|\b\d+(?:\.\d+)?[jJ]?\b)/gm;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(codeText)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(codeText.slice(lastIndex, match.index)));
+        }
+        const token = match[0];
+        const span = document.createElement("span");
+        span.textContent = token;
+
+        if (token.startsWith("#")) {
+          span.className = "tok-com";
+        } else if (token.startsWith('"') || token.startsWith("'")) {
+          span.className = "tok-str";
+        } else if (/^(True|False|None|and|or|not|if|else|elif|for|while|in|def|return|import|from|as|class|try|except|finally|break|continue|pass)$/.test(token)) {
+          span.className = "tok-kw";
+        } else if (/^(print|type|int|float|str|complex|bool|len|input|range|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip)$/.test(token)) {
+          span.className = "tok-fn";
+        } else {
+          span.className = "tok-num";
+        }
+
+        container.appendChild(span);
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < codeText.length) {
+        container.appendChild(document.createTextNode(codeText.slice(lastIndex)));
+      }
+    }
+
+    function updateTopBar() {
+      const stats = computeStats();
+      el.correctCounter.textContent = `Correct: ${stats.correct}`;
+      el.wrongCounter.textContent = `Wrong: ${stats.wrong}`;
+
+      el.correctCounter.disabled = stats.correct === 0;
+      el.wrongCounter.disabled = stats.wrong === 0;
+
+      el.questionCounter.classList.remove("is-active-filter");
+      el.correctCounter.classList.remove("is-active-filter");
+      el.wrongCounter.classList.remove("is-active-filter");
+
+      if (state.view === "results") {
+        el.questionCounter.textContent = `Question ${state.deck.length} / ${state.deck.length}`;
+        el.progressFill.style.width = "100%";
+        el.modeSubtitle.textContent = state.isShuffled ? "Shuffled Order • Results" : "Original Order • Results";
+        return;
+      }
+
+      if (state.filter === "correct") {
+        const total = state.filteredDeck.length;
+        el.questionCounter.textContent = `Question ${state.filterIndex + 1} / ${total}`;
+        el.progressFill.style.width = `${((state.filterIndex + 1) / total) * 100}%`;
+        el.modeSubtitle.textContent = `Filter: Correct Answers (${total}) • Click Question badge for all`;
+        el.correctCounter.classList.add("is-active-filter");
+      } else if (state.filter === "wrong") {
+        const total = state.filteredDeck.length;
+        el.questionCounter.textContent = `Question ${state.filterIndex + 1} / ${total}`;
+        el.progressFill.style.width = `${((state.filterIndex + 1) / total) * 100}%`;
+        el.modeSubtitle.textContent = `Filter: Wrong Answers (${total}) • Click Question badge for all`;
+        el.wrongCounter.classList.add("is-active-filter");
+      } else {
+        const total = state.deck.length;
+        el.questionCounter.textContent = `Question ${state.currentIndex + 1} / ${total}`;
+        el.progressFill.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+        el.modeSubtitle.textContent = state.isShuffled
+          ? `${total} Questions • Shuffled Order`
+          : `${total} Questions • Immediate Feedback`;
+        el.questionCounter.classList.add("is-active-filter");
+      }
+    }
+
+    function renderQuestionView() {
+      state.view = "quiz";
+      el.quizCard.classList.remove("hidden");
+      el.resultsCard.classList.remove("active");
+
+      const isFiltered = state.filter !== "all";
+      const activeList = isFiltered ? state.filteredDeck : state.deck;
+      const idx = isFiltered ? state.filterIndex : state.currentIndex;
+
+      if (!activeList.length) {
+        setFilter("all");
+        return;
+      }
+
+      const question = activeList[idx];
+      const selectedAnswer = state.answers[question.number] || null;
+      const isLocked = Boolean(selectedAnswer) || isFiltered;
+
+      // Filter banner
+      if (isFiltered) {
+        el.filterBanner.classList.remove("hidden", "filter-correct", "filter-wrong");
+        if (state.filter === "correct") {
+          el.filterBanner.classList.add("filter-correct");
+          el.filterBannerText.textContent = `Filtered: Correct Answers Only (${idx + 1} of ${activeList.length})`;
+        } else {
+          el.filterBanner.classList.add("filter-wrong");
+          el.filterBannerText.textContent = `Filtered: Wrong Answers Only (${idx + 1} of ${activeList.length})`;
+        }
+        el.backToResultsBtn.classList.toggle("hidden", !state.openedFromResults);
+      } else {
+        el.filterBanner.classList.add("hidden");
+      }
+
+      el.itemBadge.textContent = `Test Item #${question.number}`;
+      renderHighlightedCode(question.code, el.codeBlock);
+
+      // Status badge
+      el.statusBadge.className = "status-badge";
+      if (selectedAnswer) {
+        if (selectedAnswer === question.correct_answer) {
+          el.statusBadge.classList.add("visible", "correct");
+          el.statusBadge.textContent = "✓ Correct";
+        } else {
+          el.statusBadge.classList.add("visible", "wrong");
+          el.statusBadge.textContent = `✕ Wrong (Correct: ${question.correct_answer})`;
+        }
+      } else {
+        el.statusBadge.textContent = "";
+      }
+
+      // Options
+      el.optionsGrid.innerHTML = "";
+      for (const label of ["A", "B", "C", "D"]) {
+        if (!(label in question.options)) continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.disabled = isLocked;
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "option-letter";
+        letterSpan.textContent = label;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "option-content";
+        textSpan.textContent = question.options[label];
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+
+        if (selectedAnswer) {
+          const isCorrectOption = label === question.correct_answer;
+          const isChosenWrong = label === selectedAnswer && !isCorrectOption;
+
+          if (isCorrectOption) {
+            btn.classList.add("is-correct");
+            const tag = document.createElement("span");
+            tag.className = "option-tag";
+            tag.textContent = label === selectedAnswer ? "Your Answer ✓" : "Correct Answer ✓";
+            btn.appendChild(tag);
+          } else if (isChosenWrong) {
+            btn.classList.add("is-wrong");
+            const tag = document.createElement("span");
+            tag.className = "option-tag";
+            tag.textContent = "Your Answer ✕";
+            btn.appendChild(tag);
+          } else {
+            btn.classList.add("is-dimmed");
+          }
+        } else {
+          btn.addEventListener("click", () => selectOption(question, label));
+        }
+
+        el.optionsGrid.appendChild(btn);
+      }
+
+      // Navigation controls
+      el.prevBtn.disabled = idx === 0;
+      const isLast = idx === activeList.length - 1;
+
+      if (isFiltered) {
+        if (isLast) {
+          el.nextBtn.textContent = state.openedFromResults ? "Back to Results" : "Show All Questions";
+        } else {
+          el.nextBtn.textContent = "Next →";
+        }
+        el.finishBtn.classList.add("hidden");
+      } else {
+        el.nextBtn.textContent = isLast ? "Finish & View Results" : "Next →";
+        const stats = computeStats();
+        if (!isLast && stats.answered > 0) {
+          el.finishBtn.classList.remove("hidden");
+        } else {
+          el.finishBtn.classList.add("hidden");
+        }
+      }
+
+      updateTopBar();
+    }
+
+    function selectOption(question, chosenLabel) {
+      if (state.answers[question.number]) return;
+      state.answers[question.number] = chosenLabel;
+      renderQuestionView();
+    }
+
+    function setFilter(nextFilter, fromResults = false) {
+      const stats = computeStats();
+
+      if (nextFilter === "correct") {
+        if (stats.correct === 0) return;
+        state.filter = "correct";
+        state.filteredDeck = stats.correctList;
+        state.filterIndex = 0;
+        state.openedFromResults = fromResults;
+      } else if (nextFilter === "wrong") {
+        if (stats.wrong === 0) return;
+        state.filter = "wrong";
+        state.filteredDeck = stats.wrongList;
+        state.filterIndex = 0;
+        state.openedFromResults = fromResults;
+      } else {
+        state.filter = "all";
+        state.filteredDeck = [];
+        state.filterIndex = 0;
+        state.openedFromResults = false;
+      }
+
+      renderQuestionView();
+    }
+
+    function showResultsScreen() {
+      state.view = "results";
+      state.filter = "all";
+      state.openedFromResults = false;
+      el.quizCard.classList.add("hidden");
+      el.resultsCard.classList.add("active");
+
+      const stats = computeStats();
+      const total = state.deck.length;
+      const pct = total > 0 ? Math.round((stats.correct / total) * 100) : 0;
+
+      el.scoreRing.style.setProperty("--pct", String(pct));
+      el.scorePct.textContent = `${pct}%`;
+      el.resCorrect.textContent = String(stats.correct);
+      el.resWrong.textContent = String(stats.wrong);
+      el.resUnanswered.textContent = String(stats.unanswered);
+
+      if (stats.wrong === 0 && stats.unanswered === 0) {
+        el.resultsHeadline.textContent = "Perfect Score!";
+        el.resultsSubtext.textContent = `You answered all ${total} questions correctly.`;
+      } else if (stats.wrong === 0) {
+        el.resultsHeadline.textContent = "Great Job!";
+        el.resultsSubtext.textContent = `No wrong answers so far (${stats.unanswered} unanswered).`;
+      } else {
+        el.resultsHeadline.textContent = "Quiz Completed!";
+        el.resultsSubtext.textContent = `You scored ${stats.correct} out of ${total}. Review your ${stats.wrong} mistake${stats.wrong > 1 ? "s" : ""} below.`;
+      }
+
+      if (stats.wrongList.length === 0) {
+        el.reviewWrongBtn.disabled = true;
+        el.reviewWrongBtn.textContent = "No Wrong Questions to Review";
+      } else {
+        el.reviewWrongBtn.disabled = false;
+        el.reviewWrongBtn.textContent = `Review Wrong Questions Only (${stats.wrongList.length})`;
+      }
+
+      updateTopBar();
+    }
+
+    function restartQuiz(shuffle) {
+      state.isShuffled = shuffle;
+      state.deck = shuffle ? shuffleArray(RAW_QUESTIONS) : [...RAW_QUESTIONS];
+      state.answers = {};
+      state.currentIndex = 0;
+      state.filter = "all";
+      state.filteredDeck = [];
+      state.filterIndex = 0;
+      state.openedFromResults = false;
+      renderQuestionView();
+    }
+
+    // Top bar interactive filter pills
+    el.questionCounter.addEventListener("click", () => {
+      setFilter("all", false);
+    });
+
+    el.correctCounter.addEventListener("click", () => {
+      setFilter("correct", state.view === "results");
+    });
+
+    el.wrongCounter.addEventListener("click", () => {
+      setFilter("wrong", state.view === "results");
+    });
+
+    el.showAllBtn.addEventListener("click", () => setFilter("all", false));
+    el.backToResultsBtn.addEventListener("click", showResultsScreen);
+
+    // Navigation
+    el.prevBtn.addEventListener("click", () => {
+      if (state.filter !== "all") {
+        if (state.filterIndex > 0) {
+          state.filterIndex--;
+          renderQuestionView();
+        }
+      } else if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestionView();
+      }
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (state.filter !== "all") {
+        if (state.filterIndex < state.filteredDeck.length - 1) {
+          state.filterIndex++;
+          renderQuestionView();
+        } else if (state.openedFromResults) {
+          showResultsScreen();
+        } else {
+          setFilter("all", false);
+        }
+      } else {
+        if (state.currentIndex < state.deck.length - 1) {
+          state.currentIndex++;
+          renderQuestionView();
+        } else {
+          showResultsScreen();
+        }
+      }
+    });
+
+    el.finishBtn.addEventListener("click", showResultsScreen);
+
+    el.reviewWrongBtn.addEventListener("click", () => {
+      setFilter("wrong", true);
+    });
+
+    el.topShuffleBtn.addEventListener("click", () => restartQuiz(true));
+    el.resultsShuffleBtn.addEventListener("click", () => restartQuiz(true));
+    el.resultsRestartOrderBtn.addEventListener("click", () => restartQuiz(false));
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (state.view === "results") return;
+      const key = e.key.toUpperCase();
+
+      if (e.key === "ArrowLeft") {
+        el.prevBtn.click();
+      } else if (e.key === "ArrowRight") {
+        el.nextBtn.click();
+      } else if (state.filter === "all" && ["A", "B", "C", "D"].includes(key)) {
+        const currentQ = state.deck[state.currentIndex];
+        if (currentQ && !state.answers[currentQ.number] && key in currentQ.options) {
+          selectOption(currentQ, key);
+        }
+      }
+    });
+
+    // Initial render
+    renderQuestionView();
+  </script>
+</body>
+</html>

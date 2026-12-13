@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Chapter 3 — Interactive Quiz</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --green-border: rgba(34, 197, 94, 0.7);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.75);
+      --code-bg: #090e1a;
+      --code-border: #1e293b;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(34, 197, 94, 0.08), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand span.subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Elegant Signature Badge */
+    .signature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
+      user-select: none;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button.pill {
+      cursor: pointer;
+    }
+
+    button.pill:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    button.pill:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-progress {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: var(--accent-soft);
+      color: #bae6fd;
+    }
+
+    .pill-correct {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: var(--green-bg);
+      color: #86efac;
+    }
+
+    .pill-wrong {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: var(--red-bg);
+      color: #fca5a5;
+    }
+
+    .pill-progress.is-active-filter {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+    }
+
+    .pill-correct.is-active-filter {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.26);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .pill-wrong.is-active-filter {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.26);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #273549;
+      border-color: #3b4f6b;
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger-soft {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .filter-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .filter-banner.filter-wrong {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .filter-banner.filter-correct {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .filter-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .question-prompt {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-badge.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-badge.correct {
+      background: var(--green-bg);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .status-badge.wrong {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* Code Box */
+    .code-wrapper {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #22c55e; }
+
+    pre.code-block {
+      margin: 0;
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 4;
+    }
+
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-fn { color: #38bdf8; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fbbf24; }
+    .tok-com { color: #64748b; font-style: italic; }
+
+    /* Options */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #233146;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .option-content {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-top: 3px;
+    }
+
+    .option-tag {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      align-self: center;
+    }
+
+    .option-btn.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+    }
+
+    .option-btn.is-correct .option-tag {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .option-btn.is-wrong .option-tag {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.6;
+    }
+
+    /* Footer Navigation */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Results Screen */
+    .results-screen {
+      display: none;
+      text-align: center;
+      align-items: center;
+      gap: 22px;
+      padding: 32px 24px;
+    }
+
+    .results-screen.active {
+      display: flex;
+    }
+
+    .score-ring {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, var(--surface) 58%, transparent 60%),
+                  conic-gradient(var(--green) calc(var(--pct) * 1%), #1e293b 0);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .score-pct {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .score-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .results-summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .summary-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+    }
+
+    .summary-box .num {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .summary-box .lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .num-green { color: #86efac; }
+    .num-red { color: #fca5a5; }
+    .num-blue { color: #7dd3fc; }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Footer */
+    .page-footer {
+      width: 100%;
+      max-width: 860px;
+      margin: 18px auto 0;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(40, 53, 72, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 10px 28px;
+      }
+      .card {
+        padding: 18px 14px;
+      }
+      .topbar {
+        padding: 14px;
+      }
+      .results-summary-grid {
+        grid-template-columns: 1fr;
+      }
+      pre.code-block {
+        font-size: 0.88rem;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <h1>Python Chapter 3 — Interactive Quiz</h1>
+          <span class="subtitle" id="modeSubtitle">80 Questions • Immediate Feedback</span>
+        </div>
+        <div class="stats">
+          <button type="button" class="pill pill-progress is-active-filter" id="questionCounter" title="Show all questions">
+            Question 1 / 80
+          </button>
+          <button type="button" class="pill pill-correct" id="correctCounter" disabled title="Filter correct answers">
+            Correct: 0
+          </button>
+          <button type="button" class="pill pill-wrong" id="wrongCounter" disabled title="Filter wrong answers">
+            Wrong: 0
+          </button>
+          <button type="button" class="btn btn-sm" id="topShuffleBtn" title="Restart quiz in random order">
+            Shuffle &amp; Restart
+          </button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <!-- Quiz View -->
+    <section class="card" id="quizCard">
+      <div class="filter-banner hidden" id="filterBanner">
+        <span id="filterBannerText">Filtered View</span>
+        <div class="filter-banner-actions">
+          <button type="button" class="btn btn-sm" id="showAllBtn">Show All Questions</button>
+          <button type="button" class="btn btn-sm hidden" id="backToResultsBtn">Back to Results</button>
+        </div>
+      </div>
+
+      <div class="question-header">
+        <div class="question-meta">
+          <span class="item-badge" id="itemBadge">Test Item #1</span>
+          <h2 class="question-prompt">What is the output of the following Python code?</h2>
+        </div>
+        <span class="status-badge" id="statusBadge"></span>
+      </div>
+
+      <div class="code-wrapper">
+        <div class="code-bar">
+          <span class="window-dots" aria-hidden="true">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </span>
+          <span>Python 3</span>
+        </div>
+        <pre class="code-block" id="codeBlock"></pre>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button type="button" class="btn" id="prevBtn">&larr; Previous</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">Next &rarr;</button>
+        </div>
+        <div class="nav-group">
+          <span class="hint-text">Keys: A-D to answer &bull; &larr;/&rarr; to navigate</span>
+          <button type="button" class="btn btn-sm hidden" id="finishBtn">View Results</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section class="card results-screen" id="resultsCard">
+      <div class="score-ring" id="scoreRing" style="--pct: 0">
+        <div class="score-pct" id="scorePct">0%</div>
+        <div class="score-label">Final Score</div>
+      </div>
+
+      <div>
+        <h2 id="resultsHeadline" style="font-size: 1.4rem; margin-bottom: 6px;">Quiz Completed!</h2>
+        <p id="resultsSubtext" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+      </div>
+
+      <div class="results-summary-grid">
+        <div class="summary-box">
+          <div class="num num-green" id="resCorrect">0</div>
+          <div class="lbl">Correct Answers</div>
+        </div>
+        <div class="summary-box">
+          <div class="num num-red" id="resWrong">0</div>
+          <div class="lbl">Wrong Answers</div>
+        </div>
+        <div class="summary-box">
+          <div class="num num-blue" id="resUnanswered">0</div>
+          <div class="lbl">Unanswered</div>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button type="button" class="btn btn-danger-soft" id="reviewWrongBtn">
+          Review Wrong Questions Only
+        </button>
+        <button type="button" class="btn btn-primary" id="resultsShuffleBtn">
+          Shuffle &amp; Restart Quiz
+        </button>
+        <button type="button" class="btn" id="resultsRestartOrderBtn">
+          Restart in Original Order
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>Python Chapter 3 — Interactive Quiz</span>
+    <span>&bull;</span>
+    <span>Prepared by</span>
+    <span class="signature-badge">Y.R.H</span>
+  </footer>
+
+  <script>
+    const RAW_QUESTIONS = [
+  {
+    "number": 1,
+    "page": 2,
+    "code": "# Input: 6\nx = input()\nprint(x + x)",
+    "options": {
+      "A": "66",
+      "B": "Error",
+      "C": "6 6",
+      "D": "12"
+    },
+    "correct_answer": "A",
+    "correct_text": "66",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 2,
+    "page": 2,
+    "code": "# Input: 25\nx = input()\nprint(type(x))",
+    "options": {
+      "A": "<class 'bool'>",
+      "B": "<class 'float'>",
+      "C": "<class 'str'>",
+      "D": "<class 'int'>"
+    },
+    "correct_answer": "C",
+    "correct_text": "<class 'str'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 3,
+    "page": 2,
+    "code": "# Input: 7, 4\na = input()\nb = input()\nprint(a + b)",
+    "options": {
+      "A": "11",
+      "B": "47",
+      "C": "74",
+      "D": "7 4"
+    },
+    "correct_answer": "C",
+    "correct_text": "74",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 4,
+    "page": 3,
+    "code": "# Input: 8, 3\na = int(input())\nb = int(input())\nprint(a + b)",
+    "options": {
+      "A": "5",
+      "B": "8 3",
+      "C": "83",
+      "D": "11"
+    },
+    "correct_answer": "D",
+    "correct_text": "11",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 5,
+    "page": 3,
+    "code": "# Input: 3.5\nx = float(input())\nprint(x * 2)",
+    "options": {
+      "A": "3.5",
+      "B": "7",
+      "C": "7.0",
+      "D": "3.53.5"
+    },
+    "correct_answer": "C",
+    "correct_text": "7.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 6,
+    "page": 3,
+    "code": "# Input: 4.5\nx = int(input())\nprint(x)",
+    "options": {
+      "A": "Error",
+      "B": "4",
+      "C": "0",
+      "D": "4.5"
+    },
+    "correct_answer": "A",
+    "correct_text": "Error",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 7,
+    "page": 4,
+    "code": "# Input: Ali\nx = input()\nprint(\"Hi\", x, sep=\"-\")",
+    "options": {
+      "A": "HiAli",
+      "B": "Hi-x",
+      "C": "Hi-Ali",
+      "D": "Hi Ali"
+    },
+    "correct_answer": "C",
+    "correct_text": "Hi-Ali",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 8,
+    "page": 4,
+    "code": "# Input: 14\nx = int(input())\nprint(x // 3, x % 3)",
+    "options": {
+      "A": "4 1",
+      "B": "2 4",
+      "C": "5 0",
+      "D": "4 2"
+    },
+    "correct_answer": "D",
+    "correct_text": "4 2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 9,
+    "page": 4,
+    "code": "x = -12\ny = 12.0\nprint(type(x), type(y))",
+    "options": {
+      "A": "<class 'float'> <class 'int'>",
+      "B": "<class 'float'> <class 'float'>",
+      "C": "<class 'int'> <class 'float'>",
+      "D": "<class 'int'> <class 'int'>"
+    },
+    "correct_answer": "C",
+    "correct_text": "<class 'int'> <class 'float'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 10,
+    "page": 5,
+    "code": "print(type(-7j))",
+    "options": {
+      "A": "<class 'float'>",
+      "B": "<class 'int'>",
+      "C": "<class 'complex'>",
+      "D": "<class 'str'>"
+    },
+    "correct_answer": "C",
+    "correct_text": "<class 'complex'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 11,
+    "page": 5,
+    "code": "print(int(-8.9), float(4))",
+    "options": {
+      "A": "-9 4",
+      "B": "-8 4.0",
+      "C": "-9 4.0",
+      "D": "-8 4"
+    },
+    "correct_answer": "B",
+    "correct_text": "-8 4.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 12,
+    "page": 5,
+    "code": "print(complex(6))",
+    "options": {
+      "A": "(6+0j)",
+      "B": "6j",
+      "C": "(0+6j)",
+      "D": "6.0"
+    },
+    "correct_answer": "A",
+    "correct_text": "(6+0j)",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 13,
+    "page": 6,
+    "code": "x = 9\nx = float(x)\nprint(x, type(x))",
+    "options": {
+      "A": "9.0 <class 'int'>",
+      "B": "9.0 <class 'float'>",
+      "C": "9 <class 'int'>",
+      "D": "9 <class 'float'>"
+    },
+    "correct_answer": "B",
+    "correct_text": "9.0 <class 'float'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 14,
+    "page": 6,
+    "code": "print(int(3.9), int(-3.9))",
+    "options": {
+      "A": "4 -3",
+      "B": "4 -4",
+      "C": "3 -3",
+      "D": "3 -4"
+    },
+    "correct_answer": "C",
+    "correct_text": "3 -3",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 15,
+    "page": 6,
+    "code": "print(abs(-14), abs(8))",
+    "options": {
+      "A": "-14 -8",
+      "B": "14 8",
+      "C": "-14 8",
+      "D": "14 -8"
+    },
+    "correct_answer": "B",
+    "correct_text": "14 8",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 16,
+    "page": 7,
+    "code": "print(abs(-2.5))",
+    "options": {
+      "A": "-2.5",
+      "B": "2.5",
+      "C": "2",
+      "D": "3"
+    },
+    "correct_answer": "B",
+    "correct_text": "2.5",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 17,
+    "page": 7,
+    "code": "print(max(-8, -2, -5))",
+    "options": {
+      "A": "-2",
+      "B": "-5",
+      "C": "8",
+      "D": "-8"
+    },
+    "correct_answer": "A",
+    "correct_text": "-2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 18,
+    "page": 7,
+    "code": "print(min(4, -7, 0))",
+    "options": {
+      "A": "7",
+      "B": "-7",
+      "C": "0",
+      "D": "4"
+    },
+    "correct_answer": "B",
+    "correct_text": "-7",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 19,
+    "page": 7,
+    "code": "print(max(abs(-9), 6, 2))",
+    "options": {
+      "A": "6",
+      "B": "2",
+      "C": "-9",
+      "D": "9"
+    },
+    "correct_answer": "D",
+    "correct_text": "9",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 20,
+    "page": 8,
+    "code": "print(min(abs(-4), abs(-7), 5))",
+    "options": {
+      "A": "7",
+      "B": "4",
+      "C": "5",
+      "D": "-7"
+    },
+    "correct_answer": "B",
+    "correct_text": "4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 21,
+    "page": 8,
+    "code": "print(round(8.7), round(8.7, 0))",
+    "options": {
+      "A": "8 9.0",
+      "B": "9 9",
+      "C": "9.0 9.0",
+      "D": "9 9.0"
+    },
+    "correct_answer": "D",
+    "correct_text": "9 9.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 22,
+    "page": 8,
+    "code": "print(round(6.386, 2))",
+    "options": {
+      "A": "6.38",
+      "B": "6.4",
+      "C": "6.386",
+      "D": "6.39"
+    },
+    "correct_answer": "D",
+    "correct_text": "6.39",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 23,
+    "page": 8,
+    "code": "print(round(347, -1), round(347, -2))",
+    "options": {
+      "A": "350 400",
+      "B": "347 347",
+      "C": "350 300",
+      "D": "340 300"
+    },
+    "correct_answer": "C",
+    "correct_text": "350 300",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 24,
+    "page": 9,
+    "code": "print(type(round(4.8, 1)))",
+    "options": {
+      "A": "<class 'str'>",
+      "B": "<class 'complex'>",
+      "C": "<class 'int'>",
+      "D": "<class 'float'>"
+    },
+    "correct_answer": "D",
+    "correct_text": "<class 'float'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 25,
+    "page": 9,
+    "code": "import random\nprint(type(random.random()))",
+    "options": {
+      "A": "<class 'int'>",
+      "B": "<class 'bool'>",
+      "C": "<class 'float'>",
+      "D": "<class 'str'>"
+    },
+    "correct_answer": "C",
+    "correct_text": "<class 'float'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 26,
+    "page": 9,
+    "code": "# Choose a possible output\nimport random\nprint(random.random())",
+    "options": {
+      "A": "0.35",
+      "B": "1.2",
+      "C": "-0.2",
+      "D": "1.0"
+    },
+    "correct_answer": "A",
+    "correct_text": "0.35",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 27,
+    "page": 10,
+    "code": "# Choose a possible output\nimport random\nprint(random.randrange(4, 9))",
+    "options": {
+      "A": "3",
+      "B": "7",
+      "C": "9",
+      "D": "6.5"
+    },
+    "correct_answer": "B",
+    "correct_text": "7",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 28,
+    "page": 10,
+    "code": "# Choose a possible output\nimport random\nprint(random.randrange(2, 12, 3))",
+    "options": {
+      "A": "12",
+      "B": "10",
+      "C": "8",
+      "D": "4"
+    },
+    "correct_answer": "C",
+    "correct_text": "8",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 29,
+    "page": 10,
+    "code": "import random\nprint(type(random.uniform(2, 5)))",
+    "options": {
+      "A": "<class 'int'>",
+      "B": "<class 'float'>",
+      "C": "<class 'bool'>",
+      "D": "<class 'str'>"
+    },
+    "correct_answer": "B",
+    "correct_text": "<class 'float'>",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 30,
+    "page": 11,
+    "code": "# Choose a possible output\nimport random\nprint(random.uniform(3, 7))",
+    "options": {
+      "A": "4.25",
+      "B": "7.5",
+      "C": "2.5",
+      "D": "-4.0"
+    },
+    "correct_answer": "A",
+    "correct_text": "4.25",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 31,
+    "page": 11,
+    "code": "import math\nprint(math.sqrt(81))",
+    "options": {
+      "A": "8.0",
+      "B": "9",
+      "C": "40.5",
+      "D": "9.0"
+    },
+    "correct_answer": "D",
+    "correct_text": "9.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 32,
+    "page": 11,
+    "code": "import math\nprint(math.pow(4, 3))",
+    "options": {
+      "A": "12.0",
+      "B": "64.0",
+      "C": "81.0",
+      "D": "64"
+    },
+    "correct_answer": "B",
+    "correct_text": "64.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 33,
+    "page": 12,
+    "code": "import math\nprint(math.ceil(7.1), math.floor(7.9))",
+    "options": {
+      "A": "8 7",
+      "B": "7 7",
+      "C": "7 8",
+      "D": "8 8"
+    },
+    "correct_answer": "A",
+    "correct_text": "8 7",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 34,
+    "page": 12,
+    "code": "import math\nprint(math.ceil(-4.8))",
+    "options": {
+      "A": "-4.0",
+      "B": "-4",
+      "C": "5",
+      "D": "-5"
+    },
+    "correct_answer": "B",
+    "correct_text": "-4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 35,
+    "page": 12,
+    "code": "import math\nprint(math.floor(-4.2))",
+    "options": {
+      "A": "-4",
+      "B": "-5.0",
+      "C": "4",
+      "D": "-5"
+    },
+    "correct_answer": "D",
+    "correct_text": "-5",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 36,
+    "page": 13,
+    "code": "import math\nprint(math.ceil(6.0), math.floor(6.0))",
+    "options": {
+      "A": "7 6",
+      "B": "7 5",
+      "C": "6 6",
+      "D": "6.0 6.0"
+    },
+    "correct_answer": "C",
+    "correct_text": "6 6",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 37,
+    "page": 13,
+    "code": "import math\nprint(round(math.pi, 3))",
+    "options": {
+      "A": "3.141",
+      "B": "3.14",
+      "C": "3.142",
+      "D": "3.1420"
+    },
+    "correct_answer": "C",
+    "correct_text": "3.142",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 38,
+    "page": 13,
+    "code": "import math\nprint(math.sqrt(math.pow(6, 2)))",
+    "options": {
+      "A": "6",
+      "B": "12.0",
+      "C": "36.0",
+      "D": "6.0"
+    },
+    "correct_answer": "D",
+    "correct_text": "6.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 39,
+    "page": 14,
+    "code": "import math\nprint(math.ceil(math.sqrt(20)))",
+    "options": {
+      "A": "10",
+      "B": "5",
+      "C": "4",
+      "D": "5.0"
+    },
+    "correct_answer": "B",
+    "correct_text": "5",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 40,
+    "page": 14,
+    "code": "import math\nprint(math.floor(math.pi), round(math.pi, 1))",
+    "options": {
+      "A": "4 3.1",
+      "B": "3.0 3.1",
+      "C": "3 3.1",
+      "D": "3 3.2"
+    },
+    "correct_answer": "C",
+    "correct_text": "3 3.1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 41,
+    "page": 14,
+    "code": "a = 13\nb = 5\nprint(a + b, a - b)",
+    "options": {
+      "A": "18 8",
+      "B": "65 8",
+      "C": "18 5",
+      "D": "8 18"
+    },
+    "correct_answer": "A",
+    "correct_text": "18 8",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 42,
+    "page": 15,
+    "code": "print(7 * 6, 7 ** 2)",
+    "options": {
+      "A": "49 42",
+      "B": "42 14",
+      "C": "13 49",
+      "D": "42 49"
+    },
+    "correct_answer": "D",
+    "correct_text": "42 49",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 43,
+    "page": 15,
+    "code": "print(20 / 4, 20 // 4)",
+    "options": {
+      "A": "5 5",
+      "B": "5.0 5",
+      "C": "5.0 5.0",
+      "D": "5 5.0"
+    },
+    "correct_answer": "B",
+    "correct_text": "5.0 5",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 44,
+    "page": 15,
+    "code": "print(19 / 4, 19 // 4)",
+    "options": {
+      "A": "4.75 4.0",
+      "B": "4.75 4",
+      "C": "4 4",
+      "D": "4.75 5"
+    },
+    "correct_answer": "B",
+    "correct_text": "4.75 4",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 45,
+    "page": 15,
+    "code": "print(23 // 5, 23 % 5)",
+    "options": {
+      "A": "4 3",
+      "B": "5 3",
+      "C": "3 4",
+      "D": "4 0"
+    },
+    "correct_answer": "A",
+    "correct_text": "4 3",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 46,
+    "page": 16,
+    "code": "print(3 % 8, 3 // 8)",
+    "options": {
+      "A": "3 1",
+      "B": "0 3",
+      "C": "8 0",
+      "D": "3 0"
+    },
+    "correct_answer": "D",
+    "correct_text": "3 0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 47,
+    "page": 16,
+    "code": "print(2 ** 5, 5 ** 2)",
+    "options": {
+      "A": "10 10",
+      "B": "32 25",
+      "C": "25 32",
+      "D": "32 10"
+    },
+    "correct_answer": "B",
+    "correct_text": "32 25",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 48,
+    "page": 16,
+    "code": "print(18 % 6, 18 / 6)",
+    "options": {
+      "A": "3 0",
+      "B": "0 3.0",
+      "C": "0 3",
+      "D": "0.0 3.0"
+    },
+    "correct_answer": "B",
+    "correct_text": "0 3.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 49,
+    "page": 17,
+    "code": "x = 9\nx += 4\nx -= 2\nprint(x)",
+    "options": {
+      "A": "15",
+      "B": "11",
+      "C": "13",
+      "D": "7"
+    },
+    "correct_answer": "B",
+    "correct_text": "11",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 50,
+    "page": 17,
+    "code": "x = 6\nx *= 3\nprint(x)",
+    "options": {
+      "A": "9",
+      "B": "18",
+      "C": "63",
+      "D": "6"
+    },
+    "correct_answer": "B",
+    "correct_text": "18",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 51,
+    "page": 17,
+    "code": "x = 24\nx /= 6\nprint(x)",
+    "options": {
+      "A": "4",
+      "B": "18",
+      "C": "4.0",
+      "D": "144"
+    },
+    "correct_answer": "C",
+    "correct_text": "4.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 52,
+    "page": 18,
+    "code": "x = 23\nx %= 7\nprint(x)",
+    "options": {
+      "A": "7",
+      "B": "16",
+      "C": "2",
+      "D": "3"
+    },
+    "correct_answer": "C",
+    "correct_text": "2",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 53,
+    "page": 18,
+    "code": "x = 23\nx //= 7\nprint(x)",
+    "options": {
+      "A": "3.0",
+      "B": "2",
+      "C": "3",
+      "D": "4"
+    },
+    "correct_answer": "C",
+    "correct_text": "3",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 54,
+    "page": 18,
+    "code": "x = 3\nx **= 4\nprint(x)",
+    "options": {
+      "A": "12",
+      "B": "64",
+      "C": "81",
+      "D": "7"
+    },
+    "correct_answer": "C",
+    "correct_text": "81",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 55,
+    "page": 19,
+    "code": "x = 18\nx /= 3\nx //= 4\nprint(x)",
+    "options": {
+      "A": "1.0",
+      "B": "2.0",
+      "C": "1.5",
+      "D": "1"
+    },
+    "correct_answer": "A",
+    "correct_text": "1.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 56,
+    "page": 19,
+    "code": "x = 5\nx += 3\nx *= 2\nx %= 5\nprint(x)",
+    "options": {
+      "A": "0",
+      "B": "3",
+      "C": "16",
+      "D": "1"
+    },
+    "correct_answer": "D",
+    "correct_text": "1",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 57,
+    "page": 19,
+    "code": "print(4 + 3 * 5)",
+    "options": {
+      "A": "35",
+      "B": "20",
+      "C": "23",
+      "D": "19"
+    },
+    "correct_answer": "D",
+    "correct_text": "19",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 58,
+    "page": 20,
+    "code": "print((4 + 3) * 5)",
+    "options": {
+      "A": "19",
+      "B": "35",
+      "C": "20",
+      "D": "23"
+    },
+    "correct_answer": "B",
+    "correct_text": "35",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 59,
+    "page": 20,
+    "code": "print(24 / 6 * 2)",
+    "options": {
+      "A": "12.0",
+      "B": "2.0",
+      "C": "8",
+      "D": "8.0"
+    },
+    "correct_answer": "D",
+    "correct_text": "8.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 60,
+    "page": 20,
+    "code": "print(15 - 6 + 2)",
+    "options": {
+      "A": "7",
+      "B": "13",
+      "C": "9",
+      "D": "11"
+    },
+    "correct_answer": "D",
+    "correct_text": "11",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 61,
+    "page": 20,
+    "code": "print(2 + 3 ** 2 * 2)",
+    "options": {
+      "A": "38",
+      "B": "50",
+      "C": "22",
+      "D": "20"
+    },
+    "correct_answer": "D",
+    "correct_text": "20",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 62,
+    "page": 21,
+    "code": "print((18 - 6) / 3 + 2 ** 3)",
+    "options": {
+      "A": "16.0",
+      "B": "12.0",
+      "C": "64.0",
+      "D": "12"
+    },
+    "correct_answer": "B",
+    "correct_text": "12.0",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 63,
+    "page": 21,
+    "code": "print(8 == 8, 8 != 8)",
+    "options": {
+      "A": "True False",
+      "B": "False True",
+      "C": "False False",
+      "D": "True True"
+    },
+    "correct_answer": "A",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 64,
+    "page": 21,
+    "code": "print(6 > 6, 6 >= 6)",
+    "options": {
+      "A": "False True",
+      "B": "True True",
+      "C": "True False",
+      "D": "False False"
+    },
+    "correct_answer": "A",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 65,
+    "page": 21,
+    "code": "print(4 < 4, 4 <= 4)",
+    "options": {
+      "A": "False True",
+      "B": "False False",
+      "C": "True True",
+      "D": "True False"
+    },
+    "correct_answer": "A",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 66,
+    "page": 22,
+    "code": "print(12 != 9, 12 < 9)",
+    "options": {
+      "A": "True True",
+      "B": "False False",
+      "C": "False True",
+      "D": "True False"
+    },
+    "correct_answer": "D",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 67,
+    "page": 22,
+    "code": "print(9 // 2 == 4, 9 % 2 == 0)",
+    "options": {
+      "A": "False False",
+      "B": "False True",
+      "C": "True False",
+      "D": "True True"
+    },
+    "correct_answer": "C",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 68,
+    "page": 22,
+    "code": "print(3 ** 2 >= 10, 5 + 2 <= 7)",
+    "options": {
+      "A": "False False",
+      "B": "True False",
+      "C": "True True",
+      "D": "False True"
+    },
+    "correct_answer": "D",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 69,
+    "page": 22,
+    "code": "print(bool(0), bool(\"0\"))",
+    "options": {
+      "A": "False False",
+      "B": "True False",
+      "C": "True True",
+      "D": "False True"
+    },
+    "correct_answer": "D",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 70,
+    "page": 23,
+    "code": "print(bool(-8), bool(0.0))",
+    "options": {
+      "A": "True False",
+      "B": "False False",
+      "C": "True True",
+      "D": "False True"
+    },
+    "correct_answer": "A",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 71,
+    "page": 23,
+    "code": "print(bool(\"\"), bool(\" \"))",
+    "options": {
+      "A": "True True",
+      "B": "False True",
+      "C": "True False",
+      "D": "False False"
+    },
+    "correct_answer": "B",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 72,
+    "page": 23,
+    "code": "print(bool(0j), bool(4j))",
+    "options": {
+      "A": "True True",
+      "B": "True False",
+      "C": "False True",
+      "D": "False False"
+    },
+    "correct_answer": "C",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 73,
+    "page": 23,
+    "code": "print(bool(None), bool(False))",
+    "options": {
+      "A": "False False",
+      "B": "True True",
+      "C": "True False",
+      "D": "False True"
+    },
+    "correct_answer": "A",
+    "correct_text": "False False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 74,
+    "page": 24,
+    "code": "# Input: 0\nx = input()\nprint(bool(x), bool(int(x)))",
+    "options": {
+      "A": "True False",
+      "B": "False True",
+      "C": "True True",
+      "D": "False False"
+    },
+    "correct_answer": "A",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 75,
+    "page": 24,
+    "code": "print(3 < 7 and 8 > 9, 3 < 7 or 8 > 9)",
+    "options": {
+      "A": "False True",
+      "B": "True True",
+      "C": "True False",
+      "D": "False False"
+    },
+    "correct_answer": "A",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 76,
+    "page": 24,
+    "code": "print(4 == 4 and 5 <= 5, 4 != 4 or 5 > 5)",
+    "options": {
+      "A": "True False",
+      "B": "False False",
+      "C": "False True",
+      "D": "True True"
+    },
+    "correct_answer": "A",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 77,
+    "page": 25,
+    "code": "print(not(6 > 2), not(6 < 2))",
+    "options": {
+      "A": "False True",
+      "B": "True False",
+      "C": "False False",
+      "D": "True True"
+    },
+    "correct_answer": "A",
+    "correct_text": "False True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 78,
+    "page": 25,
+    "code": "print(not(3 < 5 and 8 < 4), 3 > 5 or 8 < 4)",
+    "options": {
+      "A": "False False",
+      "B": "True True",
+      "C": "True False",
+      "D": "False True"
+    },
+    "correct_answer": "C",
+    "correct_text": "True False",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 79,
+    "page": 25,
+    "code": "x = 17\nprint(x % 2 == 1 and x > 10, x < 5 or x == 17)",
+    "options": {
+      "A": "True True",
+      "B": "False True",
+      "C": "True False",
+      "D": "False False"
+    },
+    "correct_answer": "A",
+    "correct_text": "True True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  },
+  {
+    "number": 80,
+    "page": 26,
+    "code": "# Input: 3\nx = int(input())\nprint(not(x >= 5 or x < 0), x == 3 and x > 0)",
+    "options": {
+      "A": "False True",
+      "B": "True False",
+      "C": "False False",
+      "D": "True True"
+    },
+    "correct_answer": "D",
+    "correct_text": "True True",
+    "detection_method": "background_fill",
+    "detected_rgb": [
+      255,
+      242,
+      168
+    ]
+  }
+];
+
+    const state = {
+      deck: [...RAW_QUESTIONS],
+      currentIndex: 0,
+      answers: {}, // { [question.number]: "A" | "B" | "C" | "D" }
+      filter: "all", // "all" | "correct" | "wrong"
+      filteredDeck: [],
+      filterIndex: 0,
+      view: "quiz", // "quiz" | "results"
+      openedFromResults: false,
+      isShuffled: false
+    };
+
+    const el = {
+      modeSubtitle: document.getElementById("modeSubtitle"),
+      questionCounter: document.getElementById("questionCounter"),
+      correctCounter: document.getElementById("correctCounter"),
+      wrongCounter: document.getElementById("wrongCounter"),
+      progressFill: document.getElementById("progressFill"),
+      topShuffleBtn: document.getElementById("topShuffleBtn"),
+      quizCard: document.getElementById("quizCard"),
+      resultsCard: document.getElementById("resultsCard"),
+      filterBanner: document.getElementById("filterBanner"),
+      filterBannerText: document.getElementById("filterBannerText"),
+      showAllBtn: document.getElementById("showAllBtn"),
+      backToResultsBtn: document.getElementById("backToResultsBtn"),
+      itemBadge: document.getElementById("itemBadge"),
+      statusBadge: document.getElementById("statusBadge"),
+      codeBlock: document.getElementById("codeBlock"),
+      optionsGrid: document.getElementById("optionsGrid"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      finishBtn: document.getElementById("finishBtn"),
+      scoreRing: document.getElementById("scoreRing"),
+      scorePct: document.getElementById("scorePct"),
+      resultsHeadline: document.getElementById("resultsHeadline"),
+      resultsSubtext: document.getElementById("resultsSubtext"),
+      resCorrect: document.getElementById("resCorrect"),
+      resWrong: document.getElementById("resWrong"),
+      resUnanswered: document.getElementById("resUnanswered"),
+      reviewWrongBtn: document.getElementById("reviewWrongBtn"),
+      resultsShuffleBtn: document.getElementById("resultsShuffleBtn"),
+      resultsRestartOrderBtn: document.getElementById("resultsRestartOrderBtn")
+    };
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function computeStats() {
+      const correctList = [];
+      const wrongList = [];
+
+      for (const q of state.deck) {
+        const chosen = state.answers[q.number];
+        if (!chosen) continue;
+        if (chosen === q.correct_answer) {
+          correctList.push(q);
+        } else {
+          wrongList.push(q);
+        }
+      }
+
+      const correct = correctList.length;
+      const wrong = wrongList.length;
+      const answered = correct + wrong;
+      const unanswered = state.deck.length - answered;
+      return { correct, wrong, answered, unanswered, correctList, wrongList };
+    }
+
+    function renderHighlightedCode(codeText, container) {
+      container.innerHTML = "";
+      const tokenRegex = /(\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|#.*$|\b(?:True|False|None|and|or|not|if|else|elif|for|while|in|def|return|import|from|as|class|try|except|finally|break|continue|pass)\b|\b(?:print|type|int|float|str|complex|bool|len|input|range|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip)\b|\b\d+(?:\.\d+)?[jJ]?\b)/gm;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(codeText)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(codeText.slice(lastIndex, match.index)));
+        }
+        const token = match[0];
+        const span = document.createElement("span");
+        span.textContent = token;
+
+        if (token.startsWith("#")) {
+          span.className = "tok-com";
+        } else if (token.startsWith('"') || token.startsWith("'")) {
+          span.className = "tok-str";
+        } else if (/^(True|False|None|and|or|not|if|else|elif|for|while|in|def|return|import|from|as|class|try|except|finally|break|continue|pass)$/.test(token)) {
+          span.className = "tok-kw";
+        } else if (/^(print|type|int|float|str|complex|bool|len|input|range|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip)$/.test(token)) {
+          span.className = "tok-fn";
+        } else {
+          span.className = "tok-num";
+        }
+
+        container.appendChild(span);
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < codeText.length) {
+        container.appendChild(document.createTextNode(codeText.slice(lastIndex)));
+      }
+    }
+
+    function updateTopBar() {
+      const stats = computeStats();
+      el.correctCounter.textContent = `Correct: ${stats.correct}`;
+      el.wrongCounter.textContent = `Wrong: ${stats.wrong}`;
+
+      el.correctCounter.disabled = stats.correct === 0;
+      el.wrongCounter.disabled = stats.wrong === 0;
+
+      el.questionCounter.classList.remove("is-active-filter");
+      el.correctCounter.classList.remove("is-active-filter");
+      el.wrongCounter.classList.remove("is-active-filter");
+
+      if (state.view === "results") {
+        el.questionCounter.textContent = `Question ${state.deck.length} / ${state.deck.length}`;
+        el.progressFill.style.width = "100%";
+        el.modeSubtitle.textContent = state.isShuffled ? "Shuffled Order • Results" : "Original Order • Results";
+        return;
+      }
+
+      if (state.filter === "correct") {
+        const total = state.filteredDeck.length;
+        el.questionCounter.textContent = `Question ${state.filterIndex + 1} / ${total}`;
+        el.progressFill.style.width = `${((state.filterIndex + 1) / total) * 100}%`;
+        el.modeSubtitle.textContent = `Filter: Correct Answers (${total}) • Click Question badge for all`;
+        el.correctCounter.classList.add("is-active-filter");
+      } else if (state.filter === "wrong") {
+        const total = state.filteredDeck.length;
+        el.questionCounter.textContent = `Question ${state.filterIndex + 1} / ${total}`;
+        el.progressFill.style.width = `${((state.filterIndex + 1) / total) * 100}%`;
+        el.modeSubtitle.textContent = `Filter: Wrong Answers (${total}) • Click Question badge for all`;
+        el.wrongCounter.classList.add("is-active-filter");
+      } else {
+        const total = state.deck.length;
+        el.questionCounter.textContent = `Question ${state.currentIndex + 1} / ${total}`;
+        el.progressFill.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+        el.modeSubtitle.textContent = state.isShuffled
+          ? `${total} Questions • Shuffled Order`
+          : `${total} Questions • Immediate Feedback`;
+        el.questionCounter.classList.add("is-active-filter");
+      }
+    }
+
+    function renderQuestionView() {
+      state.view = "quiz";
+      el.quizCard.classList.remove("hidden");
+      el.resultsCard.classList.remove("active");
+
+      const isFiltered = state.filter !== "all";
+      const activeList = isFiltered ? state.filteredDeck : state.deck;
+      const idx = isFiltered ? state.filterIndex : state.currentIndex;
+
+      if (!activeList.length) {
+        setFilter("all");
+        return;
+      }
+
+      const question = activeList[idx];
+      const selectedAnswer = state.answers[question.number] || null;
+      const isLocked = Boolean(selectedAnswer) || isFiltered;
+
+      // Filter banner
+      if (isFiltered) {
+        el.filterBanner.classList.remove("hidden", "filter-correct", "filter-wrong");
+        if (state.filter === "correct") {
+          el.filterBanner.classList.add("filter-correct");
+          el.filterBannerText.textContent = `Filtered: Correct Answers Only (${idx + 1} of ${activeList.length})`;
+        } else {
+          el.filterBanner.classList.add("filter-wrong");
+          el.filterBannerText.textContent = `Filtered: Wrong Answers Only (${idx + 1} of ${activeList.length})`;
+        }
+        el.backToResultsBtn.classList.toggle("hidden", !state.openedFromResults);
+      } else {
+        el.filterBanner.classList.add("hidden");
+      }
+
+      el.itemBadge.textContent = `Test Item #${question.number}`;
+      renderHighlightedCode(question.code, el.codeBlock);
+
+      // Status badge
+      el.statusBadge.className = "status-badge";
+      if (selectedAnswer) {
+        if (selectedAnswer === question.correct_answer) {
+          el.statusBadge.classList.add("visible", "correct");
+          el.statusBadge.textContent = "✓ Correct";
+        } else {
+          el.statusBadge.classList.add("visible", "wrong");
+          el.statusBadge.textContent = `✕ Wrong (Correct: ${question.correct_answer})`;
+        }
+      } else {
+        el.statusBadge.textContent = "";
+      }
+
+      // Options
+      el.optionsGrid.innerHTML = "";
+      for (const label of ["A", "B", "C", "D"]) {
+        if (!(label in question.options)) continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.disabled = isLocked;
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "option-letter";
+        letterSpan.textContent = label;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "option-content";
+        textSpan.textContent = question.options[label];
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+
+        if (selectedAnswer) {
+          const isCorrectOption = label === question.correct_answer;
+          const isChosenWrong = label === selectedAnswer && !isCorrectOption;
+
+          if (isCorrectOption) {
+            btn.classList.add("is-correct");
+            const tag = document.createElement("span");
+            tag.className = "option-tag";
+            tag.textContent = label === selectedAnswer ? "Your Answer ✓" : "Correct Answer ✓";
+            btn.appendChild(tag);
+          } else if (isChosenWrong) {
+            btn.classList.add("is-wrong");
+            const tag = document.createElement("span");
+            tag.className = "option-tag";
+            tag.textContent = "Your Answer ✕";
+            btn.appendChild(tag);
+          } else {
+            btn.classList.add("is-dimmed");
+          }
+        } else {
+          btn.addEventListener("click", () => selectOption(question, label));
+        }
+
+        el.optionsGrid.appendChild(btn);
+      }
+
+      // Navigation controls
+      el.prevBtn.disabled = idx === 0;
+      const isLast = idx === activeList.length - 1;
+
+      if (isFiltered) {
+        if (isLast) {
+          el.nextBtn.textContent = state.openedFromResults ? "Back to Results" : "Show All Questions";
+        } else {
+          el.nextBtn.textContent = "Next →";
+        }
+        el.finishBtn.classList.add("hidden");
+      } else {
+        el.nextBtn.textContent = isLast ? "Finish & View Results" : "Next →";
+        const stats = computeStats();
+        if (!isLast && stats.answered > 0) {
+          el.finishBtn.classList.remove("hidden");
+        } else {
+          el.finishBtn.classList.add("hidden");
+        }
+      }
+
+      updateTopBar();
+    }
+
+    function selectOption(question, chosenLabel) {
+      if (state.answers[question.number]) return;
+      state.answers[question.number] = chosenLabel;
+      renderQuestionView();
+    }
+
+    function setFilter(nextFilter, fromResults = false) {
+      const stats = computeStats();
+
+      if (nextFilter === "correct") {
+        if (stats.correct === 0) return;
+        state.filter = "correct";
+        state.filteredDeck = stats.correctList;
+        state.filterIndex = 0;
+        state.openedFromResults = fromResults;
+      } else if (nextFilter === "wrong") {
+        if (stats.wrong === 0) return;
+        state.filter = "wrong";
+        state.filteredDeck = stats.wrongList;
+        state.filterIndex = 0;
+        state.openedFromResults = fromResults;
+      } else {
+        state.filter = "all";
+        state.filteredDeck = [];
+        state.filterIndex = 0;
+        state.openedFromResults = false;
+      }
+
+      renderQuestionView();
+    }
+
+    function showResultsScreen() {
+      state.view = "results";
+      state.filter = "all";
+      state.openedFromResults = false;
+      el.quizCard.classList.add("hidden");
+      el.resultsCard.classList.add("active");
+
+      const stats = computeStats();
+      const total = state.deck.length;
+      const pct = total > 0 ? Math.round((stats.correct / total) * 100) : 0;
+
+      el.scoreRing.style.setProperty("--pct", String(pct));
+      el.scorePct.textContent = `${pct}%`;
+      el.resCorrect.textContent = String(stats.correct);
+      el.resWrong.textContent = String(stats.wrong);
+      el.resUnanswered.textContent = String(stats.unanswered);
+
+      if (stats.wrong === 0 && stats.unanswered === 0) {
+        el.resultsHeadline.textContent = "Perfect Score!";
+        el.resultsSubtext.textContent = `You answered all ${total} questions correctly.`;
+      } else if (stats.wrong === 0) {
+        el.resultsHeadline.textContent = "Great Job!";
+        el.resultsSubtext.textContent = `No wrong answers so far (${stats.unanswered} unanswered).`;
+      } else {
+        el.resultsHeadline.textContent = "Quiz Completed!";
+        el.resultsSubtext.textContent = `You scored ${stats.correct} out of ${total}. Review your ${stats.wrong} mistake${stats.wrong > 1 ? "s" : ""} below.`;
+      }
+
+      if (stats.wrongList.length === 0) {
+        el.reviewWrongBtn.disabled = true;
+        el.reviewWrongBtn.textContent = "No Wrong Questions to Review";
+      } else {
+        el.reviewWrongBtn.disabled = false;
+        el.reviewWrongBtn.textContent = `Review Wrong Questions Only (${stats.wrongList.length})`;
+      }
+
+      updateTopBar();
+    }
+
+    function restartQuiz(shuffle) {
+      state.isShuffled = shuffle;
+      state.deck = shuffle ? shuffleArray(RAW_QUESTIONS) : [...RAW_QUESTIONS];
+      state.answers = {};
+      state.currentIndex = 0;
+      state.filter = "all";
+      state.filteredDeck = [];
+      state.filterIndex = 0;
+      state.openedFromResults = false;
+      renderQuestionView();
+    }
+
+    // Top bar interactive filter pills
+    el.questionCounter.addEventListener("click", () => {
+      setFilter("all", false);
+    });
+
+    el.correctCounter.addEventListener("click", () => {
+      setFilter("correct", state.view === "results");
+    });
+
+    el.wrongCounter.addEventListener("click", () => {
+      setFilter("wrong", state.view === "results");
+    });
+
+    el.showAllBtn.addEventListener("click", () => setFilter("all", false));
+    el.backToResultsBtn.addEventListener("click", showResultsScreen);
+
+    // Navigation
+    el.prevBtn.addEventListener("click", () => {
+      if (state.filter !== "all") {
+        if (state.filterIndex > 0) {
+          state.filterIndex--;
+          renderQuestionView();
+        }
+      } else if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestionView();
+      }
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (state.filter !== "all") {
+        if (state.filterIndex < state.filteredDeck.length - 1) {
+          state.filterIndex++;
+          renderQuestionView();
+        } else if (state.openedFromResults) {
+          showResultsScreen();
+        } else {
+          setFilter("all", false);
+        }
+      } else {
+        if (state.currentIndex < state.deck.length - 1) {
+          state.currentIndex++;
+          renderQuestionView();
+        } else {
+          showResultsScreen();
+        }
+      }
+    });
+
+    el.finishBtn.addEventListener("click", showResultsScreen);
+
+    el.reviewWrongBtn.addEventListener("click", () => {
+      setFilter("wrong", true);
+    });
+
+    el.topShuffleBtn.addEventListener("click", () => restartQuiz(true));
+    el.resultsShuffleBtn.addEventListener("click", () => restartQuiz(true));
+    el.resultsRestartOrderBtn.addEventListener("click", () => restartQuiz(false));
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (state.view === "results") return;
+      const key = e.key.toUpperCase();
+
+      if (e.key === "ArrowLeft") {
+        el.prevBtn.click();
+      } else if (e.key === "ArrowRight") {
+        el.nextBtn.click();
+      } else if (state.filter === "all" && ["A", "B", "C", "D"].includes(key)) {
+        const currentQ = state.deck[state.currentIndex];
+        if (currentQ && !state.answers[currentQ.number] && key in currentQ.options) {
+          selectOption(currentQ, key);
+        }
+      }
+    });
+
+    // Initial render
+    renderQuestionView();
+  </script>
+</body>
+</html>

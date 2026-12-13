@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Interactive Quizzes — Chapters 2 to 7</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(34, 197, 94, 0.08), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--accent-soft);
+      color: #bae6fd;
+    }
+
+    .pill-green {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: var(--green-bg);
+      color: #86efac;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .chapter-card {
+      text-decoration: none;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--text);
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: #151f32;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .chapter-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chapter-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #86efac;
+      background: var(--green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card-body h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .card-body p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .card-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .chapter-card:hover .card-cta {
+      color: #7dd3fc;
+    }
+
+    .arrow {
+      transition: transform 0.16s ease;
+    }
+
+    .chapter-card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* Footer */
+    .page-footer {
+      width: 100%;
+      max-width: 920px;
+      margin: 22px auto 0;
+      padding: 14px 16px;
+      border-top: 1px solid rgba(40, 53, 72, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .signature-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
+      user-select: none;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 10px 28px;
+      }
+      .topbar {
+        padding: 18px 16px;
+      }
+      .brand h1 {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Python Interactive Quizzes</h1>
+        <p>Select a chapter below to start practicing with instant feedback &amp; mistake review.</p>
+      </div>
+      <div class="summary-pills">
+        <span class="pill">6 Chapters (2 &ndash; 7)</span>
+        <span class="pill pill-green">848 Questions Total</span>
+      </div>
+    </header>
+
+    <section class="chapters-grid" aria-label="Chapter Quizzes">
+      <a class="chapter-card" href="Chapter_2_Questions.html">
+        <div>
+          <div class="card-top">
+            <span class="chapter-tag">Chapter 2</span>
+            <span class="count-badge">40 Questions</span>
+          </div>
+          <div class="card-body" style="margin-top: 14px;">
+            <h2>Python Chapter 2 Quiz</h2>
+            <p>Variables, output formatting, comments, basic data types, and type casting.</p>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Start Chapter 2</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="chapter-card" href="Chapter_3_Questions.html">
+        <div>
+          <div class="card-top">
+            <span class="chapter-tag">Chapter 3</span>
+            <span class="count-badge">80 Questions</span>
+          </div>
+          <div class="card-body" style="margin-top: 14px;">
+            <h2>Python Chapter 3 Quiz</h2>
+            <p>Input handling, math functions, arithmetic, comparison &amp; logical operators.</p>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Start Chapter 3</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="chapter-card" href="Chapter_4_Questions.html">
+        <div>
+          <div class="card-top">
+            <span class="chapter-tag">Chapter 4</span>
+            <span class="count-badge">208 Questions</span>
+          </div>
+          <div class="card-body" style="margin-top: 14px;">
+            <h2>Python Chapter 4 Quiz</h2>
+            <p>Strings, indexing, slicing, string methods, and string formatting.</p>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Start Chapter 4</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="chapter-card" href="Chapter_5_Questions.html">
+        <div>
+          <div class="card-top">
+            <span class="chapter-tag">Chapter 5</span>
+            <span class="count-badge">204 Questions</span>
+          </div>
+          <div class="card-body" style="margin-top: 14px;">
+            <h2>Python Chapter 5 Quiz</h2>
+            <p>Lists, tuples, sets, dictionaries, and collection operations.</p>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Start Chapter 5</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="chapter-card" href="Chapter_6_Questions.html">
+        <div>
+          <div class="card-top">
+            <span class="chapter-tag">Chapter 6</span>
+            <span class="count-badge">172 Questions</span>
+          </div>
+          <div class="card-body" style="margin-top: 14px;">
+            <h2>Python Chapter 6 Quiz</h2>
+            <p>Conditional statements, comparison &amp; logical operators, and branching.</p>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Start Chapter 6</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="chapter-card" href="Chapter_7_Questions.html">
+        <div>
+          <div class="card-top">
+            <span class="chapter-tag">Chapter 7</span>
+            <span class="count-badge">144 Questions</span>
+          </div>
+          <div class="card-body" style="margin-top: 14px;">
+            <h2>Python Chapter 7 Quiz</h2>
+            <p>For &amp; while loops, iteration control, break, continue, and nested loops.</p>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Start Chapter 7</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>Python Interactive Quizzes</span>
+    <span>&bull;</span>
+    <span>Prepared by</span>
+    <span class="signature-badge">Y.R.H</span>
+  </footer>
+</body>
+</html>
